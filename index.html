@@ -1811,7 +1811,7 @@ cloud.init(); cloudTouch = () => cloud.touch();
 if (recov && cloud.sess) { try { localStorage.removeItem(IMP_KEY); } catch (_) { } cloud.logout(); }
 /* الدخول إلزامي: لا يظهر التطبيق قبل تسجيل الدخول */
 /* القفل يعمل في الموقع المنشور على GitHub فقط، أما المعاينات (مثل الأرتيفاكت) فلا تصل إلى قاعدة البيانات فلا تُقفل */
-const GATED = /\.github\.io$/.test(location.hostname);
+const GATED = /(\.github\.io|\.pages\.dev)$/.test(location.hostname);
 const needLogin = () => GATED && cloud.on && !cloud.sess;
 let introOn = !!document.getElementById('intro');
 if (recov || recovErr) { const _i = document.getElementById('intro'); if (_i) _i.remove(); introOn = false; document.documentElement.classList.add('recovmode'); }
@@ -1823,7 +1823,7 @@ function endIntro() {
 function gate() {
   if (introOn) return;
   if (recov) { const r = $('#reset'); if (r) { r.classList.add('gate', 'rpage'); document.documentElement.classList.add('recovmode'); if (!r.open) r.showModal(); } return; }
-  if (recovErr) { const r = $('#reset'); if (r) { r.classList.add('gate', 'rpage'); document.documentElement.classList.add('recovmode'); r.querySelector('.h b').textContent = 'تعذّر فتح الرابط'; r.querySelector('.b').innerHTML = '<p class="rp-ok">' + esc(recovErr) + '</p>'; r.querySelector('.f').innerHTML = '<button class="btn primary" id="rs-back" type="button">العودة إلى تسجيل الدخول</button>'; r.querySelector('#rs-back').onclick = () => { location.href = location.pathname + (/\.github\.io$/.test(location.hostname) ? '' : '#order'); location.reload(); }; if (!r.open) r.showModal(); } return; }
+  if (recovErr) { const r = $('#reset'); if (r) { r.classList.add('gate', 'rpage'); document.documentElement.classList.add('recovmode'); r.querySelector('.h b').textContent = 'تعذّر فتح الرابط'; r.querySelector('.b').innerHTML = '<p class="rp-ok">' + esc(recovErr) + '</p>'; r.querySelector('.f').innerHTML = '<button class="btn primary" id="rs-back" type="button">العودة إلى تسجيل الدخول</button>'; r.querySelector('#rs-back').onclick = () => { location.href = location.pathname + (/(\.github\.io|\.pages\.dev)$/.test(location.hostname) ? '' : '#order'); location.reload(); }; if (!r.open) r.showModal(); } return; }
   const d = $('#login'); if (!d) return;
   if (recovErr && !d.open) { const m = recovErr; recovErr = ''; lgMode(false); d.showModal(); $('#lg-err').textContent = m; return; }
   if (needLogin()) { d.classList.add('gate'); $('#lg-x').hidden = true; if (!d.open) { lgMode(lgNew); d.showModal(); } }
@@ -10030,7 +10030,7 @@ function qOpenPrintTab() {
   return true;
 }
 function qPdf() {
-  if (window.self !== window.top && !/github\.io$/.test(location.hostname)) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابط GitHub ثم اضغط حفظ العرض PDF.'); return; }
+  if (window.self !== window.top && !/(github\.io|pages\.dev)$/.test(location.hostname)) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابط GitHub ثم اضغط حفظ العرض PDF.'); return; }
   if (!qTotals().sel.length) { toast('أضف صنفاً واحداً على الأقل إلى العرض'); return; }
   qKeep(true);
   if (qIsMobile()) { qPrintHere(); return; }
@@ -10106,7 +10106,7 @@ document.addEventListener('click', e => {
 
 let printing = false;
 function savePdf(sel) {
-  if (window.self !== window.top && !/github\.io$/.test(location.hostname)) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابط GitHub ثم اضغط حفظ PDF.'); return; }
+  if (window.self !== window.top && !/(github\.io|pages\.dev)$/.test(location.hostname)) { toast('الطباعة لا تعمل داخل هذه النافذة. افتح الموقع من رابط GitHub ثم اضغط حفظ PDF.'); return; }
   if (printing) return; printing = true; setTimeout(() => { printing = false; }, 8000);
   /* يُطبع ما هو مفتوح من الأقسام؛ فإن لم يُفتح شيء تُفتح كلها مؤقتاً */
   const wasFlat = ui.flat; if (sel && ui.flat) { ui.flat = false; refreshResults(); }
@@ -10902,7 +10902,7 @@ cloud.run();
 })();
 
 /* تسجيل خدمة العمل دون اتصال (تعمل على GitHub Pages فقط) */
-try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && /github\.io$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { })); } catch (e) { }
+try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && /(github\.io|pages\.dev)$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { })); } catch (e) { }
 
 /* النظام المحاسبي: زر يفتح رابط النظام السحابي. الرابط ثابت ولا يمكن تغييره من الواجهة */
 (() => {
