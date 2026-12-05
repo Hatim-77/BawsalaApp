@@ -18,7 +18,7 @@
 <meta name="description" content="بوصلة: مقارنة عروض أسعار قطع الغيار وإعداد عروض الأسعار">
 <meta property="og:type" content="website"><meta property="og:title" content="بوصلة"><meta property="og:description" content="مقارنة عروض أسعار قطع الغيار وإعداد عروض الأسعار"><meta property="og:image" content="https://bawsala-app.pages.dev/icon-512.png">
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20160%20160'%3E%3Crect%20width='160'%20height='160'%20rx='38'%20fill='%230b0b0c'/%3E%3Ccircle%20cx='60'%20cy='80'%20r='24'%20fill='none'%20stroke='%23f3f1ee'%20stroke-width='11'/%3E%3Cpath%20d='M123%2064%20C123%2048%2092%2048%2092%2064%20C92%2080%20124%2077%20124%2095%20C124%20112%2091%20112%2089%2094'%20fill='none'%20stroke='%230b0b0c'%20stroke-width='21'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M123%2064%20C123%2048%2092%2048%2092%2064%20C92%2080%20124%2077%20124%2095%20C124%20112%2091%20112%2089%2094'%20fill='none'%20stroke='%23d63a33'%20stroke-width='12'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Montserrat:wght@800;900&family=Tajawal:wght@700;800&display=swap" rel="stylesheet">
@@ -1702,7 +1702,7 @@ function coApply() {
   try {
     let st = document.getElementById('co-style'); const dflt = coIsDef(CO) && CO.accent === CO_DEF.accent && CO.accentL === CO_DEF.accentL && CO.fill === CO_DEF.fill;
     if (dflt) { if (st) st.remove(); } else { if (!st) { st = document.createElement('style'); st.id = 'co-style'; document.head.appendChild(st); } st.textContent = `:root{--accent:${CO.accent};--accent-fill:${CO.fill}}html[data-theme="light"]{--accent:${CO.accentL};--accent-fill:${CO.fill}}`; }
-    document.title = CO.pub; const am = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (am) am.content = CO.pub;
+    document.title = coIsDef(CO) ? 'بوصلة' : CO.pub; const am = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (am) am.content = coIsDef(CO) ? 'بوصلة' : CO.pub;
     const b = document.querySelector('.side .brand'); if (b) { if (CO_BRAND0.b === undefined) CO_BRAND0.b = b.innerHTML; b.innerHTML = coIsDef(CO) ? CO_BRAND0.b : coLogoSvg(); }
     const il = document.querySelector('#intro .il'); if (il) { if (CO_BRAND0.i === undefined) CO_BRAND0.i = il.innerHTML; if (coIsDef(CO)) il.innerHTML = CO_BRAND0.i; else il.innerHTML = (CO.logo ? `<div class="ilg">${coLogoSvg()}</div>` : '') + `<div><div class="i1">${esc(CO.pub)}</div></div>`; }
     const ia = document.getElementById('intro'); if (ia) ia.setAttribute('aria-label', CO.pub);
