@@ -941,7 +941,7 @@ html:has(.cp-ov),html:has(.cp-ov) body{overflow:hidden!important;overscroll-beha
   .cu-t .cu-sel{flex:0 0 auto;width:auto;min-width:84px}
   .cu-t td.cu-act{flex-wrap:wrap;justify-content:flex-start}
 }
-</style>
+.seg[hidden]{display:none!important}</style>
 </head>
 <body>
 <script>
@@ -974,7 +974,7 @@ html:has(.cp-ov),html:has(.cp-ov) body{overflow:hidden!important;overscroll-beha
   </main>
 </div>
 <dialog id="offer"><div class="h"><b id="of-t"></b><button class="btn sm" id="of-x">إغلاق</button></div><div class="b"><div class="tool"><div class="grow"><input id="of-q" type="search" placeholder="ابحث في هذا العرض باسم الصنف أو رقمه" aria-label="بحث في العرض"></div><span class="note" id="of-c" style="margin:0"></span></div><div class="tw"><table><thead><tr><th>رقم الصنف</th><th>الصنف</th><th>الماركة</th><th>السعر</th></tr></thead><tbody id="of-b"></tbody></table></div></div></dialog>
-<dialog id="login"><div class="h"><b id="lg-t">تسجيل الدخول</b><button class="btn sm" id="lg-x">إغلاق</button></div><div class="b"><div class="seg" role="tablist"><button type="button" id="lg-m-in" class="on">لدي حساب</button><button type="button" id="lg-m-new">حساب جديد</button></div><p class="note" id="lg-h" style="margin:12px 0 0"></p><div id="lg-nm-w"><label for="lg-n">الاسم</label><input id="lg-n" type="text" autocomplete="name" style="direction:rtl"></div><label for="lg-e">رقم الجوال أو البريد الإلكتروني</label><input id="lg-e" type="text" autocomplete="username" dir="ltr" style="text-align:right"><label for="lg-p">كلمة المرور</label><input id="lg-p" type="password" autocomplete="current-password"><div id="lg-c-w"><label for="lg-c">تأكيد كلمة المرور</label><input id="lg-c" type="password" autocomplete="new-password"></div><button type="button" id="lg-fg">نسيت كلمة المرور؟</button><div class="err" id="lg-err" role="alert"></div></div><div class="f"><button class="btn primary" id="lg-go">دخول</button></div></dialog>
+<dialog id="login"><div class="h"><b id="lg-t">تسجيل الدخول</b><button class="btn sm" id="lg-x">إغلاق</button></div><div class="b"><div class="seg" role="tablist" hidden><button type="button" id="lg-m-in" class="on">لدي حساب</button><button type="button" id="lg-m-new">حساب جديد</button></div><p class="note" id="lg-h" style="margin:12px 0 0"></p><div id="lg-nm-w"><label for="lg-n">الاسم</label><input id="lg-n" type="text" autocomplete="name" style="direction:rtl"></div><label for="lg-e">رقم الجوال أو البريد الإلكتروني</label><input id="lg-e" type="text" autocomplete="username" dir="ltr" style="text-align:right"><label for="lg-p">كلمة المرور</label><input id="lg-p" type="password" autocomplete="current-password"><div id="lg-c-w"><label for="lg-c">تأكيد كلمة المرور</label><input id="lg-c" type="password" autocomplete="new-password"></div><button type="button" id="lg-fg">نسيت كلمة المرور؟</button><div class="err" id="lg-err" role="alert"></div></div><div class="f"><button class="btn primary" id="lg-go">دخول</button></div></dialog>
 <dialog id="lo"><div class="h"><b>تسجيل الخروج</b></div><div class="b"><p id="lo-t">هل تريد تسجيل الخروج من حسابك؟</p></div><div class="f"><button class="btn primary" id="lo-go" type="button">تسجيل الخروج</button><button class="btn" id="lo-no" type="button">إلغاء</button></div></dialog>
 <dialog id="kw"><div class="h"><b>تنبيه: نوع العرض</b><button class="btn sm" id="kw-x" type="button" aria-label="إلغاء رفع العرض">✕ إلغاء الرفع</button></div><div class="b"><p id="kw-t"></p></div><div class="f"><button class="btn primary" id="kw-mv" type="button">نقله إلى المقارنة الصحيحة</button><button class="btn" id="kw-ok" type="button">إبقاؤه هنا</button></div></dialog>
 <dialog id="reset"><img class="rp-logo" src="icon-192.png" alt=""><div class="h"><b>تعيين كلمة مرور جديدة</b></div><div class="b"><p class="note" style="margin:0">اكتب كلمة المرور الجديدة مرتين، وبعد حفظها ستسجّل دخولك بها من شاشة الدخول.</p><label for="rs-p">كلمة المرور الجديدة</label><input id="rs-p" type="password" autocomplete="new-password"><label for="rs-c">تأكيد كلمة المرور</label><input id="rs-c" type="password" autocomplete="new-password"><div class="err" id="rs-err" role="alert"></div></div><div class="f"><button class="btn primary" id="rs-go">حفظ كلمة المرور</button></div></dialog>
@@ -1746,6 +1746,12 @@ const cloud = {
     catch (e) { if (e.status === 400 || e.status === 401) { this.sess = null; lsSet(SESS_KEY, 'null'); this.state = 'expired'; renderAcct(); } throw e; }
   },
   async login(email, pw, create, name) {
+    if (create) throw new Error('signup_closed');
+    const r = await this.login0(email, pw, false, name);
+    if (r === 'ok' && !(await devClaim())) { this.logout(); throw new Error('device_other'); }
+    return r;
+  },
+  async login0(email, pw, create, name) {
     const raw = String(email || '').trim();
     if (!create && raw && !raw.includes('@')) {
       /* رقم الجوال: يتحقق الخادم من الرقم ويدخل بالبريد المسجّل له. وإن لم تُنشر الدالة بعد نعود للطريقة القديمة */
@@ -1763,6 +1769,7 @@ const cloud = {
   touch() { if (!this.on || !this.sess) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.run(), 1200); },
   async run() {
     if (!this.on || !this.sess || this.sess.kind === 'customer') return; if (this.busy) { this.again = true; return; }
+    if (Date.now() - (this.dc || 0) > 120000) { this.dc = Date.now(); if (!(await devClaim())) { devKick(); return; } }
     this.busy = true; this.state = 'wait'; renderAcct();
     try { const ch = await this.pull(); await this.push(); this.state = 'ok'; if (ch) { sync(); store.set(JSON.stringify(saved)); const a = document.activeElement; if (!(a && a.closest && a.closest('.file')) && !document.querySelector('dialog[open]')) render(); } }
     catch (e) { this.state = this.sess ? 'bad' : 'expired'; this.err = String((e && e.message) || e).slice(0, 160) + (e && e.status ? ' (' + e.status + ')' : ''); }
@@ -1844,9 +1851,15 @@ function renderAcct() {
   el.hidden = false; el.classList.add('mini'); el.setAttribute('data-acct', '1'); el.removeAttribute('data-gear'); el.title = 'تفاصيل الحساب';
   el.innerHTML = `<span class="nm">${esc(nm)}</span>${cloud.state === 'bad' ? '<i class="dot bad" title="تعذرت المزامنة"></i>' : ''}`;
 }
-const lgMsg = m => (/invalid login|invalid_credentials/i.test(m) ? 'رقم الجوال أو البريد أو كلمة المرور غير صحيحة.' : /already|registered/i.test(m) ? 'هذا البريد مسجّل من قبل، اضغط «دخول».' : /password.*(least|short|weak)|weak/i.test(m) ? 'كلمة المرور ضعيفة، استخدم 6 أحرف على الأقل.' : /valid email|invalid.*email/i.test(m) ? 'البريد الإلكتروني غير صحيح.' : /failed to fetch|network/i.test(m) ? 'تعذر الاتصال بالخادم. تأكد من الإنترنت.' : /confirm/i.test(m) ? 'أكّد بريدك الإلكتروني من الرسالة المرسلة إليك ثم سجّل الدخول.' : 'تعذر تسجيل الدخول: ' + m);
+const lgMsg = m => (/device_other/.test(m) ? 'هذا الحساب مرتبط بجهاز آخر. تواصل مع بوصلة لفك الربط.' : /signup_closed/.test(m) ? 'إنشاء الحسابات من إدارة بوصلة فقط.' : /invalid login|invalid_credentials/i.test(m) ? 'رقم الجوال أو البريد أو كلمة المرور غير صحيحة.' : /already|registered/i.test(m) ? 'هذا البريد مسجّل من قبل، اضغط «دخول».' : /password.*(least|short|weak)|weak/i.test(m) ? 'كلمة المرور ضعيفة، استخدم 6 أحرف على الأقل.' : /valid email|invalid.*email/i.test(m) ? 'البريد الإلكتروني غير صحيح.' : /failed to fetch|network/i.test(m) ? 'تعذر الاتصال بالخادم. تأكد من الإنترنت.' : /confirm/i.test(m) ? 'أكّد بريدك الإلكتروني من الرسالة المرسلة إليك ثم سجّل الدخول.' : 'تعذر تسجيل الدخول: ' + m);
+/* ربط الحساب بجهاز واحد: معرّف عشوائي يُحفظ في الجهاز، ويتحقق منه الخادم */
+function devId() { let v = lsGet('bw.dev'); if (!v || v.length < 12) { v = (self.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)) + ''; lsSet('bw.dev', v); } return v; }
+function devLabel() { const u = navigator.userAgent || '', os = /iPhone|iPad/.test(u) ? 'آيفون/آيباد' : /Android/.test(u) ? 'أندرويد' : /Windows/.test(u) ? 'ويندوز' : /Mac/.test(u) ? 'ماك' : /Linux/.test(u) ? 'لينكس' : 'جهاز', br = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : /Firefox\//.test(u) ? 'Firefox' : ''; return os + (br ? ' · ' + br : ''); }
+async function devClaim() { try { const j = await cloud.http('/rest/v1/rpc/device_claim', { method: 'POST', body: JSON.stringify({ p_device: devId(), p_label: devLabel() }) }); return j !== 'other'; } catch (e) { return true; } }
+function devKick() { cloud.logout(); toast('هذا الحساب مرتبط بجهاز آخر. تواصل مع بوصلة لفك الربط.'); setTimeout(() => { gate(); const e = $('#lg-err'); if (e) e.textContent = 'هذا الحساب مرتبط بجهاز آخر. تواصل مع بوصلة لفك الربط.'; }, 60); }
 let lgNew = false;
 function lgMode(n) {
+  n = false;
   lgNew = n; $('#lg-m-in').classList.toggle('on', !n); $('#lg-m-new').classList.toggle('on', n);
   $('#lg-nm-w').hidden = $('#lg-c-w').hidden = !n; $('#lg-fg').hidden = n; $('#lg-t').textContent = n ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
   $('#lg-go').textContent = n ? 'إنشاء الحساب' : 'دخول'; $('#lg-p').autocomplete = n ? 'new-password' : 'current-password'; $('#lg-err').textContent = '';
