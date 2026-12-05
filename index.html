@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="بوصلة"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="color-scheme" content="dark light">
 <script>try{var T=localStorage.getItem("osoul_theme");if(T==="light"){document.documentElement.setAttribute("data-theme","light");}}catch(e){}</script>
-<script>try{var c=/^#order/i.test(location.hash)||/"kind":"customer"/.test(localStorage.getItem("usool-sess-v1")||"");if(c)document.documentElement.classList.add("cpi");}catch(e){}</script>
+<script>try{if(/"kind":"customer"/.test(localStorage.getItem("usool-sess-v1")||""))localStorage.removeItem("usool-sess-v1");if(/^#order/i.test(location.hash))document.documentElement.classList.add("cpi");}catch(e){}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2092,7 +2092,7 @@ const QD = { brand: QBRAND, own: QOWN, fixed: Object.assign({}, QFIXED) }; /* ا
 /* انترو العميل المتحرك: يظهر عند كل فتح للتطبيق ويُتخطى باللمس، فلا يظهر الانترو القديم للعميل أبدًا */
 (() => {
   const el = document.getElementById('intro'); if (!el || !introOn) { document.documentElement.classList.remove('cpi'); return; }
-  let cust = /^#order/i.test(location.hash); try { if (!cust) cust = /"kind":"customer"/.test(localStorage.getItem('usool-sess-v1') || ''); } catch (e) { }
+  let cust = /^#order/i.test(location.hash);
   if (cust && !recov && !recovErr && matchMedia('(prefers-reduced-motion:reduce)').matches) { document.documentElement.classList.remove('cpi'); endIntro(); return; }
   if (!cust || recov || recovErr || matchMedia('(prefers-reduced-motion:reduce)').matches) { document.documentElement.classList.remove('cpi'); return; }
   clearTimeout(window.__itm); el.classList.add('sc');
