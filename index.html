@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>بوصلة</title>
 <meta name="description" content="بوصلة: مقارنة عروض أسعار قطع الغيار وإعداد عروض الأسعار">
-<meta property="og:type" content="website"><meta property="og:title" content="بوصلة"><meta property="og:description" content="مقارنة عروض أسعار قطع الغيار وإعداد عروض الأسعار"><meta property="og:image" content="https://hatim-77.github.io/BawsalaApp/icon-512.png">
+<meta property="og:type" content="website"><meta property="og:title" content="بوصلة"><meta property="og:description" content="مقارنة عروض أسعار قطع الغيار وإعداد عروض الأسعار"><meta property="og:image" content="https://bawsala-app.pages.dev/icon-512.png">
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20160%20160'%3E%3Crect%20width='160'%20height='160'%20rx='38'%20fill='%230b0b0c'/%3E%3Ccircle%20cx='60'%20cy='80'%20r='24'%20fill='none'%20stroke='%23f3f1ee'%20stroke-width='11'/%3E%3Cpath%20d='M123%2064%20C123%2048%2092%2048%2092%2064%20C92%2080%20124%2077%20124%2095%20C124%20112%2091%20112%2089%2094'%20fill='none'%20stroke='%230b0b0c'%20stroke-width='21'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M123%2064%20C123%2048%2092%2048%2092%2064%20C92%2080%20124%2077%20124%2095%20C124%20112%2091%20112%2089%2094'%20fill='none'%20stroke='%23d63a33'%20stroke-width='12'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -948,7 +948,8 @@ html:has(.cp-ov),html:has(.cp-ov) body{overflow:hidden!important;overscroll-beha
 /* بوصلة العميل: الرابط بلا رمز شركة (ولا هوية محفوظة ولا جلسة) يعرض شاشة محايدة بدل هوية أصول */
 (function () { try {
   var q = new URLSearchParams(location.search).get('c') || '';
-  if (/^[a-z0-9][a-z0-9-]{1,30}$/i.test(q) || localStorage.getItem('usool.co') || localStorage.getItem('usool-sess-v1')) return;
+  if (/^[a-z0-9][a-z0-9-]{1,30}$/i.test(q) || localStorage.getItem('usool.co') || localStorage.getItem('usool-sess-v1') || /access_token|type=|error|^#order/i.test(location.hash)) return;
+  document.documentElement.classList.add('bwn'); var st = document.createElement('style'); st.textContent = 'html.bwn body>*:not(#bw-neutral):not(script){display:none!important}html.bwn dialog{display:none!important}'; document.head.appendChild(st);
   document.title = 'بوصلة';
   var d = document.createElement('div'); d.id = 'bw-neutral';
   d.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:#1a0d17;color:#FBE9E1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-family:Cairo,"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif');
