@@ -47,6 +47,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .side{position:sticky;top:0;align-self:start;height:100vh;background:var(--panel);border-inline-end:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:22px}
 .main{padding:24px 28px 60px;min-width:0;max-width:1400px;width:100%}
 .brand{display:flex;align-items:center;justify-content:center;padding:4px 6px 0}
+.side .brand:has(.bnm){flex-direction:column;gap:6px}.bnm{text-align:center;line-height:1.35;max-width:100%}.bnm b{display:block;font-size:15px;font-weight:800;color:var(--ink)}.bnm span{display:block;font-size:12px;letter-spacing:.04em;color:var(--accent)}
 .brand .logo{color:var(--ink);display:block;flex:1 1 auto;width:100%;max-width:260px;aspect-ratio:262/84;height:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 17px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-weight:500;white-space:nowrap}
 .btn:hover{border-color:#3a4752}
@@ -262,6 +263,7 @@ dialog .f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8p
   .side{display:contents}
   .brand{position:sticky;top:0;z-index:40;width:100%;max-width:none;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));background:var(--panel);border-bottom:1px solid var(--line);justify-content:flex-start;-webkit-transform:translateZ(0)}
   .brand .logo{width:150px;max-width:150px;flex:none}
+  .brand .bnm{display:none}
   .tabs,.shell .sidebot{margin:0 12px;width:auto!important}
   .shell .sidebot{margin-top:10px;margin-bottom:0;padding-bottom:14px;border-bottom:3px solid var(--accent);flex-direction:row;flex-wrap:wrap;align-items:center}
   .tabs{margin-top:10px;flex-direction:row;flex-wrap:wrap;min-width:0}
@@ -1150,6 +1152,7 @@ function itemsOf(f, np) {
     const r = rows[i], g = k => m[k] >= 0 ? (r[m[k]] ?? '') : '';
     const price = toNum(g('price')), no = cleanTxt(g('no')), desc = cleanTxt(g('desc'));
     if (!(no || desc) || (!(price > 0) && !np)) continue;
+    if (/@|^https?:|^www\./i.test(desc) || /@/.test(no) || price > 5e6) continue; /* ليست أصنافاً: بريد/رابط أو رقم هاتف مأخوذ بدل السعر */
     if (np && !(price > 0)) { const hw = /^(رقم|رقم القطع[ةه]|رقم الصنف|الصنف|الاصناف|الوصف|البيان|اسم الصنف|الاسم|part\s*no\.?|description|item)$/i, a1 = normAr(no), b1 = normAr(desc); if ((!a1 || hw.test(a1)) && (!b1 || hw.test(b1))) continue; }
     out.push({ no, desc: desc || no, brand: cleanTxt(g('brand')), price: price > 0 ? price : 0, i });
   }
@@ -1177,11 +1180,23 @@ function linesFromItems(items) {
 }
 const NUMCELL = /^[\d٠-٩][\d٠-٩.,٫٬\s]*(?:ر\.?س|ريال|sar|sr)?$/i;
 const CODECELL = /^(?:[A-Za-z]{2,5}\s)?[A-Za-z0-9][A-Za-z0-9\-_\/\.]{3,}(?:\s[A-Za-z0-9]{1,8})?$/;
+/* سطر تذييل الصفحة (هاتف/بريد/سجل تجاري/رقم الصفحة) ليس صنفاً: يُستبعد قبل القراءة */
+const FOOT_RE = /@|هاتف|جوال|واتساب|السجل التجاري|الرقم الضريبي|البريد|الربيد|الرقم الضرييب|السجل التجاري|صفحه\s*\d+\s*من|(?:^|\s)05\d{8}(?:\s|$)/;
+const isFootLine = l => FOOT_RE.test(normAr(l.map(c => c.t).join(' ')));
+/* سعر ملتصق بآخر خلية في السطر (مثل «... ياباني 27.00»): يُفصل في خلية مستقلة عند عمود السعر */
+function splitTailPrice(line, hx) {
+  if (line.some(c => NUMCELL.test(String(c.t).trim()) && /\d\.\d{1,2}$/.test(String(c.t).trim()))) return line;
+  let k = -1, mm = null; line.forEach((c, i) => { const m = String(c.t).trim().match(/^(.*\S)\s+(\d{1,6}\.\d{2})$/); if (m && /[؀-ۿﭐ-﷿ﹰ-﻿]/.test(m[1])) { k = i; mm = m; } });
+  if (k < 0) return line;
+  const out = line.slice(); out[k] = { t: mm[1], c: line[k].c }; out.push({ t: mm[2], c: hx !== null ? hx : (line[k].c - 1) }); return out;
+}
 function rowsFromCells(lines) {
+  lines = lines.filter(l => !isFootLine(l));
   const out = [['رقم القطعة', 'الوصف', 'الماركة', 'السعر']];
   let hx = null, hsig = '', hasBrand = false;
-  for (const l of lines) { const h = l.find(c => PAT.price.test(normAr(c.t)) && !NUMCELL.test(c.t)); if (h) { hx = h.c; hsig = l.map(c => normAr(c.t)).filter(Boolean).sort().join('|'); hasBrand = l.some(c => PAT.brand.test(normAr(c.t))); break; } }
-  lines.forEach(line => {
+  for (const l of lines) { const h = l.length >= 2 && l.find(c => normAr(c.t).split(' ').length <= 2 && PAT.price.test(normAr(c.t)) && !NUMCELL.test(c.t)); if (h) { hx = h.c; hsig = l.map(c => normAr(c.t)).filter(Boolean).sort().join('|'); hasBrand = l.some(c => PAT.brand.test(normAr(c.t))); break; } }
+  lines.forEach(line0 => {
+    const line = splitTailPrice(line0, hx);
     let cells = line.map(c => ({ t: c.t.trim(), c: c.c })).filter(c => c.t); if (cells.length < 2) return;
     let nums = cells.map((c, i) => [c, i]).filter(([c]) => NUMCELL.test(c.t));
     let pick = nums.length ? nums[nums.length - 1] : null;
@@ -1698,12 +1713,19 @@ function coLogoSvg() {
     : `<text x="193" y="52" text-anchor="middle" font-family="Cairo,'Segoe UI',Tahoma,sans-serif" font-weight="900" font-size="30" fill="currentColor" textLength="${Math.min(250, 14 * CO.pub.length + 20)}" lengthAdjust="spacingAndGlyphs">${n}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="62 0 262 84" direction="ltr" class="logo" role="img" aria-label="${n}">${inner}</svg>`;
 }
+function coNameBlock() {
+  /* اسم الشركة بالعربية والإنجليزية تحت الشعار */
+  const ar = String(CO.pub || '').trim(), en = String(CO.name || '').trim();
+  if (!ar && !en) return '';
+  const two = en && en !== ar;
+  return `<div class="bnm"><b>${esc(ar || en)}</b>${two ? `<span dir="auto">${esc(en)}</span>` : ''}</div>`;
+}
 function coApply() {
   try {
     let st = document.getElementById('co-style'); const dflt = coIsDef(CO) && CO.accent === CO_DEF.accent && CO.accentL === CO_DEF.accentL && CO.fill === CO_DEF.fill;
     if (dflt) { if (st) st.remove(); } else { if (!st) { st = document.createElement('style'); st.id = 'co-style'; document.head.appendChild(st); } st.textContent = `:root{--accent:${CO.accent};--accent-fill:${CO.fill}}html[data-theme="light"]{--accent:${CO.accentL};--accent-fill:${CO.fill}}`; }
     document.title = coIsDef(CO) ? 'بوصلة' : CO.pub; const am = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (am) am.content = coIsDef(CO) ? 'بوصلة' : CO.pub;
-    const b = document.querySelector('.side .brand'); if (b) { if (CO_BRAND0.b === undefined) CO_BRAND0.b = b.innerHTML; b.innerHTML = coIsDef(CO) ? CO_BRAND0.b : coLogoSvg(); }
+    const b = document.querySelector('.side .brand'); if (b) { if (CO_BRAND0.b === undefined) CO_BRAND0.b = b.innerHTML; b.innerHTML = coIsDef(CO) ? CO_BRAND0.b : coLogoSvg() + coNameBlock(); }
     const il = document.querySelector('#intro .il'); if (il) { if (CO_BRAND0.i === undefined) CO_BRAND0.i = il.innerHTML; if (coIsDef(CO)) il.innerHTML = CO_BRAND0.i; else il.innerHTML = (CO.logo ? `<div class="ilg">${coLogoSvg()}</div>` : '') + `<div><div class="i1">${esc(CO.pub)}</div><div class="i2"></div></div>`; }
     const ia = document.getElementById('intro'); if (ia) { ia.setAttribute('aria-label', CO.pub); ia.style.setProperty('--cia', coIsDef(CO) ? '#e2663f' : CO.accent); } if (!coIsDef(CO)) document.documentElement.classList.remove('cowait');
   } catch (e) { }
