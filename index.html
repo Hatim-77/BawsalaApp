@@ -79,7 +79,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 select,input[type=search],textarea,input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
 .kseg{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 14px;width:max-content;max-width:100%}
 .kseg button{background:none;border:0;color:var(--ink2);font:inherit;font-weight:700;padding:8px 22px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.kseg button.on{background:var(--accent);color:#fff}
+.kseg button.on{background:var(--accent-fill);color:#fff}
 .kseg .n{font-size:12px;opacity:.85}
 .cat .ct{text-transform:capitalize}
 .sn{display:inline-block;min-width:26px;margin-inline-end:6px;padding:1px 6px;border-radius:6px;background:var(--panel2);color:var(--ink2);font-size:12px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
@@ -634,7 +634,7 @@ button:not(:disabled):active,a[href]:active,summary:active,[role=button]:active,
 @media (hover:hover){.vc:hover{border-color:var(--accent-fill)!important;box-shadow:none}.vpi:hover,.vdots:hover{box-shadow:none;color:var(--accent-fill)}#v-menu button:hover{box-shadow:none;color:var(--accent-fill)}}
 .vc:active,.vpi:active,#v-menu button:active,.vdots:active{box-shadow:0 0 0 2px var(--accent-fill)}
 #v-menu{position:fixed;z-index:200;min-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.45);padding:5px;display:flex;flex-direction:column}#v-menu button{background:none;border:0;color:var(--ink);font:inherit;font-size:14.5px;text-align:start;padding:10px 12px;border-radius:8px;cursor:pointer}#v-menu button:hover{background:var(--panel2)}#v-menu button.bad{color:#ff6b6b}
-#v-dlg{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:16px;width:min(420px,calc(100vw - 24px))}#v-dlg::backdrop{background:rgba(0,0,0,.6)}.vq{display:flex;flex-direction:column;gap:12px}.vq p{margin:0;color:var(--ink2);line-height:1.8}.vq .r{display:flex;gap:8px;justify-content:flex-start}.vq .danger{background:var(--accent);border-color:var(--accent)}
+#v-dlg{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:16px;width:min(420px,calc(100vw - 24px))}#v-dlg::backdrop{background:rgba(0,0,0,.6)}.vq{display:flex;flex-direction:column;gap:12px}.vq p{margin:0;color:var(--ink2);line-height:1.8}.vq .r{display:flex;gap:8px;justify-content:flex-start}.vq .danger{background:var(--accent-fill);border-color:var(--accent-fill)}
 .vpick{max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;padding:4px}.vpi{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);font:inherit;padding:10px 12px;border-radius:8px;cursor:pointer;text-align:start}.vpi:hover{background:var(--panel2)}.vpi svg{width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.8;flex:none}
 
 .vback{display:inline-flex;align-items:center;gap:6px;flex:none;background:var(--accent-fill);color:#fff;border:0;border-radius:10px;font:inherit;font-weight:700;font-size:14px;padding:8px 14px 8px 12px;cursor:pointer}.vback:hover{background:color-mix(in srgb,var(--accent-fill) 85%,#fff)}.vback svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.vcrumb .vback{margin-inline-end:6px}
@@ -1823,11 +1823,15 @@ const cloud = {
   },
   async push() {
     const up = (id, data) => this.http('/rest/v1/offers?on_conflict=user_id,id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ id, data }]) });
-    for (const f of saved) { const str = this.strOf(f); if (this.last.get(f.id) === str) continue; f.upd = Date.now(); await up(f.id, f); this.last.set(f.id, str); }
+    /* العروض المتغيرة تُرفع دفعات في طلب واحد بدل طلب لكل عرض: أسرع بكثير عند تعديل عدة عروض معًا */
+    let dirty = false; const chg = []; for (const f of saved) { const str = this.strOf(f); if (this.last.get(f.id) !== str) chg.push([f, str]); }
+    for (let k = 0; k < chg.length; k += 6) { const part = chg.slice(k, k + 6), now = Date.now(); part.forEach(([f]) => { f.upd = now; });
+      await this.http('/rest/v1/offers?on_conflict=user_id,id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(part.map(([f]) => ({ id: f.id, data: f }))) });
+      part.forEach(([f, str]) => this.last.set(f.id, str)); dirty = true; }
     const ids = new Set(saved.map(f => f.id)); const gone = [...this.last.keys()].filter(id => id !== '__names__' && !ids.has(id));
-    if (gone.length) { await this.http('/rest/v1/offers?id=in.(' + gone.map(encodeURIComponent).join(',') + ')', { method: 'DELETE' }); gone.forEach(id => this.last.delete(id)); }
+    if (gone.length) { await this.http('/rest/v1/offers?id=in.(' + gone.map(encodeURIComponent).join(',') + ')', { method: 'DELETE' }); gone.forEach(id => this.last.delete(id)); dirty = true; }
     const ns = JSON.stringify(names.get()); if (ns !== '{}' && ns !== this.namesStr) { await up('__names__', names.get()); this.namesStr = ns; }
-    store.set(JSON.stringify(saved)); this.persist();
+    if (dirty) { store.set(JSON.stringify(saved)); this.persist(); } /* لا نعيد كتابة كل العروض محليًا إن لم يتغيّر شيء */
   }
 };
 /* استعادة كلمة المرور: يصل المستخدم من رابط البريد وفي عنوانه رمز مؤقت */
