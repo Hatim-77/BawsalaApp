@@ -942,6 +942,20 @@ html:has(.cp-ov),html:has(.cp-ov) body{overflow:hidden!important;overscroll-beha
 </style>
 </head>
 <body>
+<script>
+/* بوصلة العميل: الرابط بلا رمز شركة (ولا هوية محفوظة ولا جلسة) يعرض شاشة محايدة بدل هوية أصول */
+(function () { try {
+  var q = new URLSearchParams(location.search).get('c') || '';
+  if (/^[a-z0-9][a-z0-9-]{1,30}$/i.test(q) || localStorage.getItem('usool.co') || localStorage.getItem('usool-sess-v1')) return;
+  document.title = 'بوصلة';
+  var d = document.createElement('div'); d.id = 'bw-neutral';
+  d.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;background:#1a0d17;color:#FBE9E1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-family:Cairo,"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif');
+  d.innerHTML = '<svg viewBox="0 0 200 200" width="96" height="96" aria-hidden="true"><rect width="200" height="200" rx="44" fill="#FBE9E1"/><rect x="44" y="46" width="118" height="30" rx="15" fill="#4A1D3F"/><rect x="70" y="124" width="92" height="30" rx="15" fill="#4A1D3F"/><rect x="98" y="85" width="64" height="30" rx="15" fill="#FF9E7A"/><path d="M139 87Q142.2 96.8 152 100Q142.2 103.2 139 113Q135.8 103.2 126 100Q135.8 96.8 139 87Z" fill="#4A1D3F"/></svg>'
+    + '<div style="font-size:44px;font-weight:900;line-height:1.1">ب<span style="color:#FF9E7A">و</span>صلة</div>'
+    + '<p style="margin:0;max-width:320px;line-height:1.9;color:#D8BCCB;font-size:15px">افتح الرابط الخاص بشركتك الذي وصلك من إدارة بوصلة لتسجيل الدخول.</p>';
+  document.documentElement.appendChild(d);
+} catch (e) { } })();
+</script>
 <div id="intro" role="img" aria-label="شركة أصول القطع"><div class="ibg" aria-hidden="true"><i class="ib ib1"></i><i class="ib ib2"></i><i class="ig"></i><i class="ip" style="left:44%;--w:3px;--d:10s;--t:3.9s"></i><i class="ip" style="left:12%;--w:2px;--d:9s;--t:3.5s"></i><i class="ip" style="left:67%;--w:3px;--d:7s;--t:0.5s"></i><i class="ip" style="left:56%;--w:2px;--d:8s;--t:0.5s"></i><i class="ip" style="left:57%;--w:2px;--d:13s;--t:3.4s"></i><i class="ip" style="left:31%;--w:2px;--d:11s;--t:3.5s"></i><i class="ip" style="left:9%;--w:3px;--d:7s;--t:3.3s"></i><i class="ip" style="left:20%;--w:3px;--d:10s;--t:0.9s"></i><i class="ip" style="left:18%;--w:3px;--d:11s;--t:4.9s"></i><i class="ip" style="left:26%;--w:2px;--d:11s;--t:3.4s"></i><i class="ip" style="left:27%;--w:3px;--d:7s;--t:3.3s"></i><i class="ip" style="left:11%;--w:2px;--d:11s;--t:1.2s"></i><i class="ip" style="left:90%;--w:4px;--d:13s;--t:1.9s"></i><i class="ip" style="left:77%;--w:4px;--d:9s;--t:1.8s"></i><i class="ip" style="left:26%;--w:3px;--d:7s;--t:3.4s"></i><i class="ip" style="left:70%;--w:4px;--d:9s;--t:4.4s"></i></div><div class="il"><div class="ilg"><svg viewBox="0 0 160 160" aria-hidden="true"><g transform="translate(80 80) scale(1.1) translate(-80 -80)"><circle class="dc" pathLength="1" cx="60" cy="80" r="24" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><path d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" style="stroke:var(--bg,#0e0f10)" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/><path class="ds" pathLength="1" d="M123 64 C123 48 92 48 92 64 C92 80 124 77 124 95 C124 112 91 112 89 94" fill="none" stroke="#d63a33" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><div><div class="i1">شركة أصول القطع</div><div class="i2"></div><div class="i3">OSOUL PARTS CO.</div></div></div></div>
 <div class="shell">
   <aside class="side">
