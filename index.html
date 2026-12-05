@@ -1902,10 +1902,9 @@ $('#lg-fg').addEventListener('click', async () => {
   let cool = false;
   const fgDone = () => { fg.disabled = false; fg.classList.remove('busy'); fg.textContent = fgT; if (document.activeElement === fg) fg.blur(); };
   try {
-    if (!e.includes('@')) {
-      try { await cloud.http('/functions/v1/phone-auth', { method: 'POST', headers: { Authorization: 'Bearer ' + CLOUD.key }, body: JSON.stringify({ action: 'recover', phone: e, redirect: location.origin + location.pathname }) }, false); }
-      catch (x) { if (x.status === 404 || !x.status) { er.textContent = 'اطلب من مسؤول الحساب تعيين كلمة مرور جديدة لك.'; fgDone(); return; } throw x; }
-    } else await cloud.http('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { method: 'POST', body: JSON.stringify({ email: e }) }, false);
+    /* رسالة الاستعادة تصل باسم بوصلة ومن بريد بوصلة، سواء كتب العميل بريده أو رقم جواله */
+    try { await cloud.http('/functions/v1/bw-recover', { method: 'POST', headers: { Authorization: 'Bearer ' + CLOUD.key }, body: JSON.stringify(e.includes('@') ? { email: e, redirect: location.origin + location.pathname } : { phone: e, redirect: location.origin + location.pathname }) }, false); }
+    catch (x) { if (x.status === 404 || !x.status) { er.textContent = 'اطلب من مسؤول الحساب تعيين كلمة مرور جديدة لك.'; fgDone(); return; } throw x; }
     $('#lg-h').textContent = e.includes('@') ? 'إن كان هذا البريد مسجّلًا فقد أُرسل إليه رابط لتعيين كلمة مرور جديدة. افتح الرسالة واضغط الرابط (وتحقق من البريد غير الهام).' : 'إن كان لهذا الرقم بريد مسجّل فقد أُرسل إليه رابط لتعيين كلمة مرور جديدة. افتح الرسالة واضغط الرابط (وتحقق من البريد غير الهام). وإن لم يصلك شيء فاطلب من مسؤول الحساب تعيين كلمة مرور جديدة.'; cool = true; }
   catch (x) { const rl = /rate|seconds|many/i.test(String(x.message)) || x.status === 429; if (rl) cool = true; er.textContent = rl ? 'طُلب رابط قبل قليل. انتظر دقيقة ثم أعد المحاولة.' : 'تعذر إرسال الرابط. تحقق من البريد والاتصال ثم أعد المحاولة.'; }
   fgDone(); if (cool) fgCool(60);
