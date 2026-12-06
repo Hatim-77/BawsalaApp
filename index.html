@@ -54,6 +54,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.primary{background:var(--accent-fill);border-color:var(--accent-fill);color:var(--accent-ink);font-weight:700}
 .btn.sm{padding:4px 11px;font-size:13.5px;border-radius:8px}
 .btn.link{background:transparent;border-color:transparent;color:var(--ink2);text-decoration:underline;padding:4px 6px}
+.btn.link[data-qact="new"]{color:var(--accent);text-decoration:none;font-weight:700;border:1.5px solid var(--accent);border-radius:10px;padding:6px 14px;opacity:1}.btn.link[data-qact="new"]:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}.btn.link[data-qact="new"]:disabled{opacity:.55}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .drop{border:2px dashed #34414b;border-radius:16px;background:var(--panel);padding:34px 20px;text-align:center;transition:border-color .15s,background .15s}
 .drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
@@ -144,7 +145,38 @@ td.p.has{cursor:pointer}
 .qs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px;break-inside:avoid}.qs div{border-top:1px solid #9aa0a6;padding-top:6px;text-align:center;color:#555;font-size:12px}
 .qpg{width:100%;border-collapse:collapse;border:0;background:none}.qpaper .qpg>thead>tr>td,.qpaper .qpg>tbody>tr>td,.qpaper .qpg>tfoot>tr>td{padding:0!important;border:0!important;background:none!important;display:table-cell;white-space:normal;width:auto!important}.qpg>thead{display:table-header-group}.qpg>tfoot{display:table-footer-group}
 .qnac{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);font-size:14px;cursor:pointer}.qnac input{width:auto;accent-color:#c9a227}
-.qpg thead .qt{margin-top:12px}.qpg thead .qt+.qkd{margin-top:8px}
+.qpg thead .qt{margin-top:12px}
+/* قالب عرض سعر الشركات (غير أصول): تصميم مختلف كليًا، شريط علوي ملوّن بلون الهوية وجدول خفيف بلا رؤوس سوداء */
+.qcl .qcb{display:flex;align-items:center;justify-content:space-between;gap:14px;background:color-mix(in srgb,var(--qa) 9%,#fff);color:#15181c;border:1.5px solid color-mix(in srgb,var(--qa) 38%,#fff);border-bottom:4px solid var(--qa);border-radius:14px;padding:12px 16px;direction:rtl}
+.qcl .qcb .qcn{display:flex;align-items:center;gap:12px;min-width:0}.qcl .qcb .qcn img{height:50px;max-width:110px;object-fit:contain;display:block}.qcl .qcb .qcn img.lw{height:58px;max-width:230px}.qcl .qcb .qcn img{mix-blend-mode:multiply}
+.qcl .qcb .qcn b{display:block;font-size:19px;font-weight:900;line-height:1.25;color:#15181c}.qcl .qcb .qcn small{display:block;font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--qa);direction:ltr;text-align:right}
+.qcl .qcb .qct{text-align:left;direction:rtl}.qcl .qcb .qct b{display:block;font-size:23px;font-weight:900;line-height:1.1;color:#fff}.qcl .qcb .qct small{display:block;margin-top:3px;font-size:11px;font-weight:700;letter-spacing:1.4px;color:rgba(255,255,255,.8);direction:ltr}
+.qcl .qct .qbc{display:inline-flex;align-items:center;background:none;border:0;padding:0}.qcl .qct .qbc .qbp{gap:14px}.qcl .qct .qbc .qbp img{height:34px;mix-blend-mode:multiply}.qcl .qct .qbc .qbp img.qsc{height:26px}
+.qcl .qcr:has(.qtt){justify-content:center}.qcl .qcr .qtt{font-size:17px;font-weight:900;color:var(--qa)}
+.qcl .qcr .qstamp{display:flex;flex-direction:column;align-items:center;justify-content:center;width:70px;height:70px;margin:-2px 8px -34px 0;position:relative;z-index:2;border-radius:50%;background:var(--qa);color:#fff;outline:2px dashed rgba(255,255,255,.85);outline-offset:-5px;transform:rotate(-9deg);box-shadow:0 3px 0 rgba(0,0,0,.16)}.qcl .qcr .qstamp b{font-size:20px;font-weight:900;line-height:1;color:#fff}.qcl .qcr .qstamp small{margin:3px 0 0;font-size:7.5px;letter-spacing:.8px;font-weight:800;color:#fff;text-align:center}
+.qcl .qnh{display:flex;align-items:center;gap:12px;margin:22px 0 0;color:var(--qa);font-size:17px;font-weight:900}.qcl .qnh i{flex:1;height:2px;background:linear-gradient(90deg,transparent,var(--qa))}.qcl .qnh i:last-child{background:linear-gradient(270deg,transparent,var(--qa))}
+.qcl .qcr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 2px 0}.qcl .qcr .qbp img{height:30px}.qcl .qcr .qnew{margin:0}
+.qcl .qkd{margin:0;justify-content:center}.qcl .qkr{gap:0;direction:rtl}.qcl .qkt{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:78px;padding:2px 16px 3px;color:#fff;background:#1d1f24;transform:skewX(-16deg);margin:0 -1px;direction:rtl}.qcl .qkt.k-toyota{background:#d9182a}
+.qcl .qkt:first-child{border-radius:0 9px 9px 0}.qcl .qkt:last-child{border-radius:9px 0 0 9px}.qcl .qkt:only-child{border-radius:9px}
+.qcl .qkt i{display:none}.qcl .qkt b{font-size:11.5px;font-weight:900;line-height:1.15;color:#fff;transform:skewX(16deg)}.qcl .qkt small{font-size:7px;letter-spacing:1.6px;font-weight:800;color:rgba(255,255,255,.75);transform:skewX(16deg);line-height:1.1}
+.qcl .qkr{margin:8px 0 0;position:relative;z-index:1;display:flex;justify-content:center}.qcl .qkd i{display:none}.qcl .qkd em,.qcl .qkd.k-nissan em,.qcl .qkd.k-mixed em{background:color-mix(in srgb,var(--qa) 12%,#fff);border:1px solid color-mix(in srgb,var(--qa) 40%,#fff);color:var(--qa);border-radius:8px}.qcl .qkd em small,.qcl .qkd.k-nissan em small,.qcl .qkd.k-mixed em small{color:color-mix(in srgb,var(--qa) 70%,#555)}
+.qcl .qmeta{margin:14px 0 12px}.qcl .qmeta .qd{display:flex;gap:12px;background:none;border:0;padding:0}
+.qcl .qmeta .qd p{flex:1;margin:0;display:grid;grid-template-columns:34px 1fr;align-items:center;column-gap:10px;text-align:right;background:#fff;border:1px solid color-mix(in srgb,var(--qa) 28%,#fff);border-radius:14px;padding:8px 10px;box-shadow:0 3px 0 color-mix(in srgb,var(--qa) 22%,#fff)}
+.qcl .qmeta .qd p::before{content:"";grid-row:1/3;width:34px;height:34px;border-radius:50%;background:var(--ic) center/18px no-repeat,var(--qa)}
+.qcl .qmeta .qd p span{font-size:10.5px;color:color-mix(in srgb,var(--qa) 62%,#666);line-height:1.2}.qcl .qmeta .qd p b{font-size:14px;color:#15181c;line-height:1.3}
+.qcl .qmeta .qd p:nth-child(1){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l4 4v14H6z'/%3E%3Cpath d='M9 12h7M9 16h7'/%3E%3C/svg%3E")}.qcl .qmeta .qd p:nth-child(2){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='2'/%3E%3Cpath d='M4 10h16M9 3v4M15 3v4'/%3E%3C/svg%3E")}.qcl .qmeta .qd p:nth-child(3){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+.qpaper .qcl .qtb th,.qpaper .qcl .qtb th:first-child{background:transparent!important;color:var(--qa)!important;border-bottom:2px solid var(--qa);font-size:12px;padding:6px 8px}
+.qpaper .qcl .qtb tbody tr:not(.qg):not(.qb) td{background:transparent!important;border-bottom:1px solid color-mix(in srgb,var(--qa) 14%,#fff)}.qpaper .qcl .qtb tbody tr:not(.qg):not(.qb):nth-child(even) td{background:color-mix(in srgb,var(--qa) 5%,#fff)!important}
+.qpaper .qcl .qtb tbody tr.qg td,.qpaper .qcl .qtb tbody tr.qg td:first-child{background:none!important;color:var(--qa)!important;border:0!important;border-inline-start:4px solid var(--qa)!important;padding:5px 10px;font-size:12px}
+.qpaper .qcl .qtb tbody tr.qb td,.qpaper .qcl .qtb tbody tr.qb td:first-child{background:#1d1f24!important;color:#fff!important;border-radius:8px;text-align:center!important;padding:3px 12px;font-size:12px;font-weight:900}.qpaper .qcl .qtb tbody tr.qb.k-toyota td{background:#d9182a!important}.qpaper .qcl .qtb tbody tr.qb td small{margin-inline-start:8px;color:rgba(255,255,255,.78);font-size:10px;letter-spacing:1px}
+.qpaper .qcl .qtb tbody tr:not(.qg):not(.qb) td.qno,.qpaper .qcl .qtb tbody tr:not(.qg):not(.qb) td:first-child{background:transparent!important;color:#15181c!important}.qpaper .qcl .qtb tbody tr:not(.qg):not(.qb):nth-child(even) td.qno,.qpaper .qcl .qtb tbody tr:not(.qg):not(.qb):nth-child(even) td:first-child{background:color-mix(in srgb,var(--qa) 5%,#fff)!important}
+/* تذييل الشركات: شريط ملوّن بلون الهوية بزوايا مدوّرة يقابل الشريط العلوي، بدل المربع الرمادي */
+.qcl .qft{margin-top:16px;border:1.5px solid color-mix(in srgb,var(--qa) 38%,#fff);border-top:4px solid var(--qa);border-radius:14px;background:color-mix(in srgb,var(--qa) 7%,#fff);padding:9px 14px}
+.qcl .qfg{gap:7px}.qcl .qfr{gap:6px 20px}.qcl .qfc{gap:6px}
+.qcl .qfc .ib{width:20px;height:20px;background:var(--qa);border:0}.qcl .qfc .ib svg{width:11px;height:11px;stroke:#fff}
+.qcl .qfc small{font-size:9px;color:#6b7078}.qcl .qfc b{font-size:11px;color:#15181c}
+.qcl .qfr+.qfr:empty{display:none}
+.qcl .qs>div{border-top:1.5px dashed color-mix(in srgb,var(--qa) 55%,#fff);color:var(--qa)}.qpg thead .qt+.qkd{margin-top:8px}
 .qnew{display:inline-flex;align-items:center;gap:12px;margin-top:2px;padding:3px 26px;border-radius:20px;background:linear-gradient(90deg,color-mix(in srgb,var(--qa,#c52b22) 80%,#000),var(--qa,#c52b22));color:#fff;font-size:14px;font-weight:800;letter-spacing:0;direction:rtl}.qnew i{font-style:normal;color:#fff;letter-spacing:0;font-size:10px}
 .qft{margin-top:18px;border-top:2px solid var(--qa,#c52b22);background:#f4f5f7;border-radius:0 0 6px 6px;padding:5px 10px 5px;break-inside:avoid}
 .qfg{display:flex;flex-direction:column;gap:4px}
@@ -969,7 +1001,7 @@ html:has(.cp-ov),html:has(.cp-ov) body{overflow:hidden!important;overscroll-beha
     <nav class="tabs" id="tabs" aria-label="الأقسام"></nav>
     <div class="sidebot"><div id="portslot"></div><button type="button" class="accb" data-acc="1" title="فتح النظام المحاسبي" aria-label="فتح النظام المحاسبي"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>النظام المحاسبي</button>
     <div id="acct" hidden></div>
-    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 6.6.10</div></div></div>
+    <div class="sidefoot"><button type="button" class="gearb ib" id="gear" data-gear="1" hidden title="الإعدادات وصلاحيات الحسابات" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3h0a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8v0a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>الإعدادات</button><button type="button" class="gearb ib" id="thm-b" title="تبديل المظهر: داكن / فاتح" aria-label="تبديل المظهر"><svg viewBox="0 0 24 24" aria-hidden="true" id="thm-i"></svg></button><button type="button" class="gearb ib" id="fs-b" hidden title="ملء الشاشة: يختفي شريط المتصفح ويظهر عند تحريك المؤشر إلى أعلى الشاشة" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><div class="appver" id="appver" title="رقم إصدار التطبيق على هذا الجهاز">الإصدار 1.1.4</div></div></div>
   </aside>
   <main class="main">
     <div id="app"></div>
@@ -1735,11 +1767,42 @@ function coSurf() {
   return `:root{--bg:${c(62, 7)};--panel:${c(52, 10.5)};--panel2:${c(48, 14.5)};--line:${c(42, 23)};--ink:${c(40, 95)};--ink2:${c(20, 70)};--ink3:${c(14, 57)}}`
     + `html[data-theme="light"]{--bg:${c(100, 93)};--panel:${c(85, 98)};--panel2:${c(80, 89)};--line:${c(60, 79)};--ink:${c(55, 10)};--ink2:${c(25, 32)};--ink3:${c(16, 43)}}`;
 }
+/* أيقونة التطبيق واسمه عند التثبيت وفي تبويب المتصفح: بشعار العميل لا بشعار بوصلة */
+const CO_ICON0 = {};
+function coIconDraw(size, maskable, img) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), bg = coSurfBg();
+  x.fillStyle = bg; if (maskable) x.fillRect(0, 0, size, size); else { x.beginPath(); x.roundRect ? x.roundRect(0, 0, size, size, size * .22) : x.rect(0, 0, size, size); x.fill(); }
+  const box = size * (maskable ? .56 : .66);
+  if (img && img.width) { const k = Math.min(box / img.width, box / img.height), w = img.width * k, h = img.height * k; x.drawImage(img, (size - w) / 2, (size - h) / 2, w, h); }
+  else { x.fillStyle = CO.fill || '#c52b22'; x.font = '900 ' + Math.round(size * .42) + 'px Cairo,Tahoma,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(CO.pub || '؟').trim().slice(0, 2), size / 2, size / 2 + size * .03); }
+  return c.toDataURL('image/png');
+}
+function coSurfBg() { const m = /hsl\([^)]*\)/.exec((coSurf().match(/:root\{--bg:(hsl\([^)]*\))/) || [])[0] || ''); return m ? m[0] : '#15161a'; }
+function coIcons() {
+  try {
+    const set = (sel, make) => { let e = document.querySelector(sel); if (e) make(e); };
+    if (coIsDef(CO)) {
+      if (CO_ICON0.i) { set('link[rel="icon"]', e => { e.href = CO_ICON0.i; }); set('link[rel="apple-touch-icon"]', e => { e.href = CO_ICON0.a; }); set('link[rel="manifest"]', e => { e.href = CO_ICON0.m; }); }
+      return;
+    }
+    const ic = document.querySelector('link[rel="icon"]'), ap = document.querySelector('link[rel="apple-touch-icon"]'), mf = document.querySelector('link[rel="manifest"]');
+    if (CO_ICON0.i === undefined) { CO_ICON0.i = ic ? ic.getAttribute('href') : ''; CO_ICON0.a = ap ? ap.getAttribute('href') : ''; CO_ICON0.m = mf ? mf.getAttribute('href') : ''; }
+    const build = img => {
+      const i192 = coIconDraw(192, false, img), i512 = coIconDraw(512, false, img), imk = coIconDraw(512, true, img), i180 = coIconDraw(180, true, img);
+      if (ic) ic.href = i192; if (ap) ap.href = i180;
+      const base = location.origin + location.pathname.replace(/[^/]*$/, ''), man = { name: CO.pub, short_name: CO.pub.length > 12 ? CO.pub.slice(0, 12) : CO.pub, lang: 'ar', dir: 'rtl', start_url: base + 'index.html?c=' + encodeURIComponent(CO.slug), scope: base, display: 'standalone', background_color: coSurfBg(), theme_color: coSurfBg(), icons: [{ src: i192, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: i512, sizes: '512x512', type: 'image/png', purpose: 'any' }, { src: imk, sizes: '512x512', type: 'image/png', purpose: 'maskable' }] };
+      if (mf) { if (CO_ICON0.u) URL.revokeObjectURL(CO_ICON0.u); CO_ICON0.u = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: 'application/manifest+json' })); mf.href = CO_ICON0.u; }
+    };
+    if (CO.logo) { const im = new Image(); im.onload = () => build(im); im.onerror = () => build(null); im.src = CO.logo; } else build(null);
+  } catch (e) { }
+}
+let CO_LW = false; /* الشعار عريض (يحوي الاسم غالبًا): لا يُكرَّر الاسم نصًّا بجانبه */
 function coApply() {
   try {
+    if (CO.logo) { const li = new Image(); li.onload = () => { CO_LW = li.width / Math.max(1, li.height) > 2.2; }; li.src = CO.logo; } else CO_LW = false;
     let st = document.getElementById('co-style'); const dflt = coIsDef(CO) && CO.accent === CO_DEF.accent && CO.accentL === CO_DEF.accentL && CO.fill === CO_DEF.fill;
     if (dflt) { if (st) st.remove(); } else { if (!st) { st = document.createElement('style'); st.id = 'co-style'; document.head.appendChild(st); } st.textContent = coSurf() + `:root{--accent:${CO.accent};--accent-fill:${CO.fill}}html[data-theme="light"]{--accent:${CO.accentL};--accent-fill:${CO.fill}}#cp{--accent:${CO.accent}!important;--accent-fill:${CO.fill}!important}html[data-theme="light"] #cp{--accent:${CO.accentL}!important;--accent-fill:${CO.fill}!important}`; }
-    document.title = coIsDef(CO) ? 'بوصلة' : CO.pub; const am = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (am) am.content = coIsDef(CO) ? 'بوصلة' : CO.pub;
+    coIcons(); document.title = coIsDef(CO) ? 'بوصلة' : CO.pub; const am = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (am) am.content = coIsDef(CO) ? 'بوصلة' : CO.pub;
     const b = document.querySelector('.side .brand'); if (b) { if (CO_BRAND0.b === undefined) CO_BRAND0.b = b.innerHTML; b.innerHTML = coIsDef(CO) ? CO_BRAND0.b : (CO.logo ? coLogoSvg() : '') + coNameBlock(); }
     const il = document.querySelector('#intro .il'); if (il) { if (CO_BRAND0.i === undefined) CO_BRAND0.i = il.innerHTML; if (coIsDef(CO)) il.innerHTML = CO_BRAND0.i; else il.innerHTML = (CO.logo ? `<div class="ilg">${coLogoSvg()}</div>` : '') + `<div><div class="i1">${esc(CO.pub)}</div><div class="i2"></div></div>`; }
     const ia = document.getElementById('intro'); if (ia) { ia.setAttribute('aria-label', CO.pub); ia.style.setProperty('--cia', coIsDef(CO) ? '#e2663f' : CO.accent); } if (!coIsDef(CO)) document.documentElement.classList.remove('cowait');
@@ -2158,7 +2221,11 @@ const QD = { brand: QBRAND, own: QOWN, fixed: Object.assign({}, QFIXED) }; /* ا
 })();
 (() => { const bl = d => { try { const [h, b] = d.split(','), m = /:(.*?);/.exec(h)[1], s = atob(b), u = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) u[k] = s.charCodeAt(k); return URL.createObjectURL(new Blob([u], { type: m })); } catch (e) { return d; } };
   QBRAND = bl(QBRAND); QOWN = bl(QOWN); for (const k of Object.keys(QFIXED)) QFIXED[k] = bl(QFIXED[k]); })();
-function qStrip() { return `<span class="qbp"><img src="${QFIXED.nissan}" alt="Nissan"><img src="${QFIXED.toyota}" alt="Toyota">${coIsDef(CO) ? `<img class="qsc" src="${QBRAND}" alt="SACAA">` : ''}</span>`; }
+function qStrip() {
+  /* أصول: شعارا نيسان وتويوتا وSACAA. الشركات الأخرى: شعارات الماركات المفعّلة لها فقط، بلا هوية أصول */
+  const has = k => coIsDef(CO) || !CO.brands || CO.brands.some(x => x && x.k === k);
+  return `<span class="qbp">${has('n') ? `<img src="${QFIXED.nissan}" alt="Nissan">` : ''}${has('t') ? `<img src="${QFIXED.toyota}" alt="Toyota">` : ''}${coIsDef(CO) || CO.slug === 'osoul' ? `<img class="qsc" src="${QBRAND}" alt="SACAA">` : ''}</span>`;
+}
 const qIc = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const QI = { pin: 'M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z', tel: 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z', mob: 'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2', chat: 'M4 5h16v11H9l-5 4zM8 10h8M8 13h5', mail: 'M3 6h18v12H3zM3 7l9 7 9-7', doc: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7', cr: 'M4 7h16v13H4zM9 7V4h6v3M4 13h16' };
 const QCO_D = { addr: 'المملكة العربية السعودية - جدة - حي السروات', rows: [['tel', 'هاتف', '0122600094'], ['mob', 'جوال', '0509011591'], ['chat', 'واتساب', '0122600094'], ['mail', 'البريد الإلكتروني', 'osoul-est@hotmail.com'], ['doc', 'الرقم الضريبي', '311321384100003'], ['cr', 'السجل التجاري', '4030302049']] };
@@ -2210,7 +2277,10 @@ function qPaper() {
   rows = rows || `<tr><td colspan="${ncol}" class="qc qempty">لا توجد أصناف في العرض بعد</td></tr>`;
   const foot = [co.addr, co.phone && 'هاتف: ' + co.phone, co.email, co.vat && 'الرقم الضريبي: ' + co.vat, co.cr && 'السجل التجاري: ' + co.cr].filter(Boolean).map(esc).join('  •  ');
   const qtB = `<div class="qt">${Q.na ? '' : `<b>${esc(qTitle())}</b>`}${Q.na ? '<div class="qnew"><i>★</i>وصل حديثًا<i>★</i></div>' : '<span>PRICE QUOTATION</span>'}</div>`;
-  return `<table class="qpg" style="--qa:${qa}"><thead><tr><td><div class="qh"><div class="qlg">${logo}</div>${qStrip()}</div><div class="qbar"></div>${qtB}${qKind() ? `<div class="qkd k-${qKind()}"><i></i><em>${esc(QKIND[qKind()])}<small>${{ nissan: 'NISSAN', toyota: 'TOYOTA', mixed: 'NISSAN &amp; TOYOTA' }[qKind()]}</small></em><i></i></div>` : ''}</td></tr></thead><tbody><tr><td>
+  const qKd = qKind() ? `<div class="qkd k-${qKind()}"><i></i><em>${esc(QKIND[qKind()])}<small>${{ nissan: 'NISSAN', toyota: 'TOYOTA', mixed: 'NISSAN &amp; TOYOTA' }[qKind()]}</small></em><i></i></div>` : '';
+  const qKdC = !qKind() ? '' : (qKind() === 'mixed' ? ['nissan', 'toyota'] : [qKind()]).map(k => `<span class="qkt k-${k}"><i>${k === 'nissan' ? 'N' : 'T'}</i><b>${k === 'nissan' ? 'نيسان' : 'تويوتا'}</b><small>${k.toUpperCase()}</small></span>`).join('');
+  const qBand = coIsDef(CO) ? `<div class="qh"><div class="qlg">${logo}</div>${qStrip()}</div><div class="qbar"></div>${qtB}` : `<div class="qcb"><div class="qcn">${CO.logo ? `<img${CO_LW ? ' class="lw"' : ''} src="${esc(CO.logo)}" alt="${esc(CO.pub)}">` : ''}${CO_LW && CO.logo ? '' : `<div><b>${esc(CO.pub)}</b>${coEn() ? `<small dir="ltr">${esc(coEn())}</small>` : ''}</div>`}</div><div class="qct"><span class="qbc">${qStrip()}</span></div></div><div class="qcr">${Q.na ? '<span class="qstamp"><b>جديد</b><small>NEW ARRIVALS</small></span>' : `<b class="qtt">${esc(qTitle())}</b>`}</div>${Q.na ? '<div class="qnh"><i></i><span>أصناف وصلت حديثًا</span><i></i></div>' : ''}${qKdC ? `<div class="qkr">${qKdC}</div>` : ''}`;
+  return `<table class="qpg${coIsDef(CO) ? '' : ' qcl'}" style="--qa:${qa}"><thead><tr><td>${qBand}${coIsDef(CO) ? qKd : ''}</td></tr></thead><tbody><tr><td>
   <div class="qmeta"><div class="qd"><p><span>رقم العرض</span><b>${esc(Q.no || '-')}</b></p><p><span>التاريخ</span><b>${qDate(Q.date)}</b></p>${+Q.valid > 0 ? `<p><span>صالح حتى</span><b>${qDate(qEnd())}</b></p>` : ''}</div></div>
   <table class="qtb"><thead><tr><th style="width:${cw[0]}%">رقم القطعة</th><th style="width:${cw[1]}%">اسم الصنف</th>${hasBrand ? `<th class="qc" style="width:${cw[2]}%">الماركة</th>` : ''}${Q.gen ? '' : `<th class="qc" style="width:${cw[hasBrand ? 3 : 2]}%">الكمية</th>`}${np ? '' : `<th class="qn1" style="width:${cw[cw.length - (Q.gen ? 1 : 2)]}%">${Q.gen ? 'السعر' : 'سعر الوحدة'}</th>${Q.gen ? '' : `<th class="qn1" style="width:${cw[cw.length - 1]}%">الإجمالي</th>`}`}</tr></thead><tbody>${rows}</tbody></table>
   
