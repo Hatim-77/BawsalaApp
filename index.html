@@ -31,7 +31,7 @@
   --font-display:"Cairo","Noto Sans Arabic","Segoe UI","Geeza Pro",Tahoma,sans-serif;
   --font-body:"Cairo","Noto Sans Arabic","Segoe UI","Geeza Pro",Tahoma,system-ui,sans-serif;
   --bg:#0e0f10; --panel:#161718; --panel2:#1e2022; --line:#2d3033;
-  --ink:#f3f1ea; --ink2:#a3a6a9; --accent:var(--accent); --accent-ink:#fff; --accent-fill:var(--accent-fill);
+  --ink:#f3f1ea; --ink2:#a3a6a9; --accent:#ec4a40; --accent-ink:#fff; --accent-fill:#d6382f;
   --good:#46c795; --bad:#f0786a; --warn:#e9b44c;
   color-scheme:dark;
 }
@@ -1705,6 +1705,7 @@ const CO_BRAND0 = {};
 function coFromRow(r) {
   const o = { slug: r.slug || '', name: r.name || r.public_name || CO_DEF.name, pub: r.public_name || r.name || CO_DEF.pub, logo: (typeof r.logo === 'string' && r.logo.startsWith('data:image/')) ? r.logo : '',
     accent: coHex(r.accent) ? r.accent : CO_DEF.accent, accentL: coHex(r.accent_light) ? r.accent_light : CO_DEF.accentL, fill: coHex(r.accent_fill) ? r.accent_fill : CO_DEF.fill,
+    en: String(r.public_name_en || r.en || '').trim(),
     staffLimit: Math.max(0, +r.staff_limit || 0),
     quote: (r.quote && typeof r.quote === 'object' && !Array.isArray(r.quote)) ? r.quote : {}, brands: Array.isArray(r.brands) && r.brands.length ? r.brands : null, features: Object.assign({}, CO_DEF.features, (r.features && typeof r.features === 'object') ? r.features : {}) };
   return o;
@@ -1715,17 +1716,29 @@ function coLogoSvg() {
     : `<text x="193" y="52" text-anchor="middle" font-family="Cairo,'Segoe UI',Tahoma,sans-serif" font-weight="900" font-size="30" fill="currentColor" textLength="${Math.min(250, 14 * CO.pub.length + 20)}" lengthAdjust="spacingAndGlyphs">${n}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="62 0 262 84" direction="ltr" class="logo" role="img" aria-label="${n}">${inner}</svg>`;
 }
+/* الاسم الإنجليزي للشركة: من حقل إدارة بوصلة، وإلا الاسم الداخلي إن كان بأحرف لاتينية */
+const coEn = () => { const e = String(CO.en || '').trim(); if (e) return e; const n = String(CO.name || '').trim(); return /[A-Za-z]/.test(n) && !/[\u0600-\u06FF]/.test(n) ? n : ''; };
 function coNameBlock() {
   /* اسم الشركة بالعربية والإنجليزية تحت الشعار */
-  const ar = String(CO.pub || '').trim(), en = String(CO.name || '').trim();
+  const ar = String(CO.pub || '').trim(), en = coEn();
   if (!ar && !en) return '';
   const two = en && en !== ar;
   return `<div class="bnm"><b>${esc(ar || en)}</b>${two ? `<span dir="auto">${esc(en)}</span>` : ''}</div>`;
 }
+/* أسطح التطبيق (الخلفية واللوحات والخطوط والنصوص) بصبغة هوية العميل: درجات خفيفة تناسب كل وضع */
+function coSurf() {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(CO.fill || CO.accentL || '').trim()); if (!m) return '';
+  const n = parseInt(m[1], 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = Math.round(h * 60); if (h < 0) h += 360; }
+  const l = (mx + mn) / 2, sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0, k = Math.max(0.35, Math.min(1, sat));
+  const c = (s, li) => `hsl(${h},${Math.round(s * k)}%,${li}%)`;
+  return `:root{--bg:${c(62, 7)};--panel:${c(52, 10.5)};--panel2:${c(48, 14.5)};--line:${c(42, 23)};--ink:${c(40, 95)};--ink2:${c(20, 70)};--ink3:${c(14, 57)}}`
+    + `html[data-theme="light"]{--bg:${c(100, 93)};--panel:${c(85, 98)};--panel2:${c(80, 89)};--line:${c(60, 79)};--ink:${c(55, 10)};--ink2:${c(25, 32)};--ink3:${c(16, 43)}}`;
+}
 function coApply() {
   try {
     let st = document.getElementById('co-style'); const dflt = coIsDef(CO) && CO.accent === CO_DEF.accent && CO.accentL === CO_DEF.accentL && CO.fill === CO_DEF.fill;
-    if (dflt) { if (st) st.remove(); } else { if (!st) { st = document.createElement('style'); st.id = 'co-style'; document.head.appendChild(st); } st.textContent = `:root{--accent:${CO.accent};--accent-fill:${CO.fill}}html[data-theme="light"]{--accent:${CO.accentL};--accent-fill:${CO.fill}}#cp{--accent:${CO.accent}!important;--accent-fill:${CO.fill}!important}html[data-theme="light"] #cp{--accent:${CO.accentL}!important;--accent-fill:${CO.fill}!important}`; }
+    if (dflt) { if (st) st.remove(); } else { if (!st) { st = document.createElement('style'); st.id = 'co-style'; document.head.appendChild(st); } st.textContent = coSurf() + `:root{--accent:${CO.accent};--accent-fill:${CO.fill}}html[data-theme="light"]{--accent:${CO.accentL};--accent-fill:${CO.fill}}#cp{--accent:${CO.accent}!important;--accent-fill:${CO.fill}!important}html[data-theme="light"] #cp{--accent:${CO.accentL}!important;--accent-fill:${CO.fill}!important}`; }
     document.title = coIsDef(CO) ? 'بوصلة' : CO.pub; const am = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (am) am.content = coIsDef(CO) ? 'بوصلة' : CO.pub;
     const b = document.querySelector('.side .brand'); if (b) { if (CO_BRAND0.b === undefined) CO_BRAND0.b = b.innerHTML; b.innerHTML = coIsDef(CO) ? CO_BRAND0.b : (CO.logo ? coLogoSvg() : '') + coNameBlock(); }
     const il = document.querySelector('#intro .il'); if (il) { if (CO_BRAND0.i === undefined) CO_BRAND0.i = il.innerHTML; if (coIsDef(CO)) il.innerHTML = CO_BRAND0.i; else il.innerHTML = (CO.logo ? `<div class="ilg">${coLogoSvg()}</div>` : '') + `<div><div class="i1">${esc(CO.pub)}</div><div class="i2"></div></div>`; }
@@ -1892,7 +1905,7 @@ function lgMode(n) {
   lgNew = n; $('#lg-m-in').classList.toggle('on', !n); $('#lg-m-new').classList.toggle('on', n);
   $('#lg-nm-w').hidden = $('#lg-c-w').hidden = !n; $('#lg-fg').hidden = n; $('#lg-t').textContent = n ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
   $('#lg-go').textContent = n ? 'إنشاء الحساب' : 'دخول'; $('#lg-p').autocomplete = n ? 'new-password' : 'current-password'; $('#lg-err').textContent = '';
-  $('#lg-h').textContent = n ? 'سيُنشأ حساب جديد بهذا البريد. اكتب كلمة المرور مرتين للتأكد منها.' : needLogin() ? `سجّل الدخول للمتابعة إلى «${CO.name}».` : 'سجّل الدخول بالحساب نفسه على كل أجهزتك لتظهر عروضك المحفوظة في كل مكان.';
+  $('#lg-h').textContent = n ? 'سيُنشأ حساب جديد بهذا البريد. اكتب كلمة المرور مرتين للتأكد منها.' : needLogin() ? `سجّل الدخول للمتابعة إلى «${CO.pub}».` : 'سجّل الدخول بالحساب نفسه على كل أجهزتك لتظهر عروضك المحفوظة في كل مكان.';
 }
 async function doLogin() {
   const e = $('#lg-e').value.trim(), p = $('#lg-p').value, er = $('#lg-err'); er.textContent = '';
@@ -2186,7 +2199,7 @@ function qSections(sel) {
   return ['nissan', 'toyota'].filter(k => part[k].length).map(k => ({ kind: k, banner: hd[k], cats: groupsOf(part[k]) }));
 }
 function qPaper() {
-  const qa = coIsDef(CO) ? '#c52b22' : (CO.accentL || CO.accent || '#c52b22'), qco = () => `<div class="qco">${CO.logo ? `<img src="${esc(CO.logo)}" alt="">` : ''}<div><b>${esc(CO.pub)}</b>${CO.name && CO.name !== CO.pub ? `<small dir="auto">${esc(CO.name)}</small>` : ''}</div></div>`;
+  const qa = coIsDef(CO) ? '#c52b22' : (CO.accentL || CO.accent || '#c52b22'), qco = () => `<div class="qco">${CO.logo ? `<img src="${esc(CO.logo)}" alt="">` : ''}<div><b>${esc(CO.pub)}</b>${coEn() ? `<small dir="auto">${esc(coEn())}</small>` : ''}</div></div>`;
   const t = qTotals(), co = Q.co, hasBrand = false /* عمود الماركة ملغى من عرض السعر */, logo = !coIsDef(CO) ? qco() : document.querySelector('.brand svg').outerHTML.replaceAll('#f3f1ea', '#15181c').replaceAll('currentColor', '#15181c').replace('class="logo"', 'class="qlogo"').replace('viewBox="62 0 262 84"', 'viewBox="62 0 270 84"').replace(/<g><text id="os-mark".*?<\/text><\/g>/, `<image href="${QOWN}" x="244" y="8" width="72" height="67" preserveAspectRatio="xMidYMid meet"/>`);
   /* مجموع عرض الأعمدة على يمين اسم الصنف يساوي مجموع ما على يساره، فيقع اسم الصنف في منتصف الصفحة تحت عنوان العرض ونوعه */
   const np = !!Q.np; /* إخفاء الأسعار: تُحذف أعمدة السعر والإجمالي كاملة، فلا يبقى فراغ أبيض ولا يُقطع شريط العناوين */
@@ -10250,7 +10263,7 @@ function qXlsx() {
   const push = (row, kind, h) => { aoa.push(row); kinds.push([kind, h || 0]); };
   const one = (t, kind, h) => { push([t, ...Array(nc - 1).fill('')], kind, h); merges.push({ s: { r: aoa.length - 1, c: 0 }, e: { r: aoa.length - 1, c: nc - 1 } }); };
   one('', 'logo', 58);
-  one(coIsDef(CO) ? 'شركة أصول القطع  -  OSOUL PARTS CO.' : CO.pub, 'co', 26);
+  one(coIsDef(CO) ? 'شركة أصول القطع  -  OSOUL PARTS CO.' : (CO.pub + (coEn() ? '  -  ' + coEn() : '')), 'co', 26);
   one(Q.na ? '★  وصل حديثًا  ★' : qTitle(), 'title', 24);
   if (!Q.na) one('PRICE QUOTATION', 'sub', 16);
   if (qKind()) one(QKIND[qKind()] + '  -  ' + ({ nissan: 'NISSAN', toyota: 'TOYOTA', mixed: 'NISSAN & TOYOTA' }[qKind()]), 'kd', 20);
@@ -12523,7 +12536,7 @@ function coBind(d) {
     sv.disabled = true; st.textContent = 'جارٍ الحفظ…';
     try { const qt = {}; d.querySelectorAll('#co-card [data-q]').forEach(x => { const v = x.value.trim(); if (v) qt[x.dataset.q] = v; });
       await cloud.http('/rest/v1/rpc/company_save_quote', { method: 'POST', body: JSON.stringify({ p_quote: qt }) });
-      coSet({ slug: CO.slug, name: CO.name, public_name: CO.pub, logo: CO.logo, accent: CO.accent, accent_light: CO.accentL, accent_fill: CO.fill, brands: CO.brands, features: CO.features, quote: qt }); st.textContent = 'حُفظت البيانات.'; toast('حُفظت بيانات عروض الأسعار'); }
+      coSet({ slug: CO.slug, name: CO.name, public_name: CO.pub, public_name_en: CO.en, logo: CO.logo, accent: CO.accent, accent_light: CO.accentL, accent_fill: CO.fill, brands: CO.brands, features: CO.features, quote: qt }); st.textContent = 'حُفظت البيانات.'; toast('حُفظت بيانات عروض الأسعار'); }
     catch (e) { st.textContent = 'تعذر الحفظ. تأكد من صلاحيتك كحساب رئيسي.'; }
     sv.disabled = false; });
 }
@@ -13612,6 +13625,8 @@ themeSet(themeGet());
 <script>
 /* جولة إرشادية بالكود — «بوصلة العميل» (نموذج أولي) · لا تعتمد على أي مكتبة */
 (function(){
+const OPENSET=()=>{if(!document.querySelector('#set-d[open]')){const g=document.querySelector('[data-gear]');g&&g.click()}};
+const OPENADD=()=>{OPENSET();const d=document.querySelector('.addemp');if(d)d.open=true};
 const NAV=n=>()=>{const b=[...document.querySelectorAll('.side button')].find(x=>x.innerText.includes(n));b&&b.click()};
 const TOURS={
  compare:{title:'المقارنة',go:NAV('المقارنة'),steps:[
@@ -13684,6 +13699,16 @@ const TOURS={
   {sel:'button:has-text("تراجع")',t:'«تراجع»: يتراجع عن آخر إضافة أو حذف.'}]},
  move:{title:'نقل العرض إلى ماركة أخرى',go:NAV('العروض السابقة'),steps:[
   {sel:'.h-it button:has-text("نقل إلى")',t:'«نقل إلى تويوتا»: يغيّر ماركة عرض المورد.'}]},
+ staff:{title:'إضافة موظف',go:()=>{},steps:[
+  {sel:'[data-gear]',t:'افتح «الإعدادات» من هذا الزر (متاح للحساب الرئيسي).'},
+  {sel:'.addemp summary',act:OPENSET,t:'اضغط «+ إضافة موظف» لتظهر بيانات الموظف.'},
+  {sel:'#ae-n',act:OPENADD,t:'اكتب «اسم الموظف» كما تريد أن يظهر في حسابه.'},
+  {sel:'#ae-e',act:OPENADD,t:'اكتب «رقم الجوال» بعد 966: هو اسم دخول الموظف.'},
+  {sel:'#ae-m',act:OPENADD,t:'اكتب «البريد الإلكتروني» ليستعيد به كلمة المرور إن نسيها.'},
+  {sel:'#ae-p',act:OPENADD,t:'«كلمة المرور المؤقتة»: اكتبها أو اضغط «توليد». يغيّرها الموظف عند أول دخول.'},
+  {sel:'button[data-adm="add"]',act:OPENADD,t:'اضغط «إنشاء الحساب». يظهر الموظف في القائمة وتصله بيانات الدخول منك.'},
+  {sel:'.sup[data-u] .uh',act:OPENSET,t:'اضغط اسم الموظف لفتح بطاقته.'},
+  {sel:'.sup[data-u] .pl',act:()=>{OPENSET();const u=document.querySelector('.sup[data-u].shut .uh');u&&u.click()},t:'فعّل أو ألغِ الخانات لتحدد «الأقسام التي يراها» الموظف.'}]},
  theme:{title:'تغيير المظهر',go:()=>{},steps:[
   {sel:'#thm-b',t:'زر المظهر في أسفل القائمة الجانبية: يبدّل بين الداكن والفاتح.'}]}
 };
@@ -13693,6 +13718,7 @@ const HELP=[
  {g:'البداية والحساب',q:'كيف أغيّر المظهر بين الداكن والفاتح؟',tour:'theme'},
  {g:'البداية والحساب',q:'كيف أغيّر كلمة المرور؟',tour:'password'},
  {g:'البداية والحساب',q:'كيف أسجّل الخروج؟',tour:'logout'},
+ {g:'البداية والحساب',q:'كيف أضيف موظفًا وأحدد صلاحياته؟',tour:'staff'},
  {g:'البداية والحساب',q:'كيف أثبّت التطبيق على هاتفي؟',a:'من متصفح هاتفك افتح قائمة المشاركة أو القائمة، ثم اختر «إضافة إلى الشاشة الرئيسية».'},
  {g:'المقارنة',q:'كيف أقارن عروض الموردين؟',tour:'compare'},
  {g:'المقارنة',q:'ماذا يفعل كل زر في المقارنة؟',tour:'compare'},
@@ -13712,19 +13738,17 @@ const HELP=[
  {g:'حسب الباقة',q:'كيف أنظّم ملفاتي في مجلدات؟',tour:'vault',feat:'vault'},
  {g:'حسب الباقة',q:'كيف أرفع الصور والملفات وأفتحها من هاتفي؟',tour:'vault',feat:'vault'}
 ];
-const css=`#bwt-r{position:fixed;z-index:99998;border-radius:14px;pointer-events:none;box-shadow:0 0 0 9999px rgba(36,10,32,.55),0 0 0 3px #FF9F7C,0 0 26px 6px rgba(255,159,124,.55);transition:all .45s cubic-bezier(.4,0,.2,1)}
-#bwt-r::after{content:"";position:absolute;inset:-6px;border-radius:18px;border:2px solid #FF9F7C;animation:bwp 1.4s ease-out infinite}
+const css=`#bwt-r{position:fixed;z-index:99998;border-radius:14px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.6),0 0 0 3px var(--accent),0 0 26px 6px color-mix(in srgb,var(--accent) 55%,transparent);transition:all .45s cubic-bezier(.4,0,.2,1)}
+#bwt-r::after{content:"";position:absolute;inset:-6px;border-radius:18px;border:2px solid var(--accent);animation:bwp 1.4s ease-out infinite}
 @keyframes bwp{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
-#bwt-c{position:fixed;z-index:99999;width:min(360px,calc(100vw - 32px));direction:rtl;background:#4A1D3F;color:#FBE9E1;border-radius:20px;padding:16px 18px;font-family:Cairo,system-ui,sans-serif;box-shadow:0 18px 50px rgba(20,4,18,.5),0 0 0 1.5px rgba(255,159,124,.35);transition:top .45s,left .45s,opacity .25s}
-#bwt-c b{color:#FF9F7C;font-weight:900}#bwt-c p{margin:6px 0 14px;font-size:15px;font-weight:700;line-height:1.8}
-#bwt-c .h{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.8}
-#bwt-c .bar{display:flex;gap:5px}#bwt-c .bar i{width:18px;height:4px;border-radius:2px;background:rgba(251,233,225,.25)}#bwt-c .bar i.on{background:#FF9F7C}
-#bwt-c .f{display:flex;gap:8px}#bwt-c button{font:inherit;font-weight:800;font-size:14px;border:0;border-radius:12px;padding:8px 16px;cursor:pointer}
-#bwt-c .n{background:#FF9F7C;color:#4A1D3F;flex:1}#bwt-c .p{background:rgba(251,233,225,.12);color:#FBE9E1}#bwt-c .x{background:none;color:#FBE9E1;opacity:.7;padding:0}`;
-const css2=`html[data-theme=light] #bwt-r{box-shadow:0 0 0 9999px rgba(74,29,63,.38),0 0 0 3px #E2663F,0 0 24px 5px rgba(226,102,63,.45)}
-html[data-theme=light] #bwt-c{background:#FBE9E1;color:#4A1D3F;box-shadow:0 18px 50px rgba(74,29,63,.28),0 0 0 1.5px rgba(226,102,63,.4)}
-html[data-theme=light] #bwt-c b{color:#E2663F}html[data-theme=light] #bwt-c .bar i{background:rgba(74,29,63,.18)}html[data-theme=light] #bwt-c .bar i.on{background:#E2663F}
-html[data-theme=light] #bwt-c .n{background:#4A1D3F;color:#FBE9E1}html[data-theme=light] #bwt-c .p{background:rgba(74,29,63,.1);color:#4A1D3F}html[data-theme=light] #bwt-c .x{color:#4A1D3F}`;
+#bwt-c{position:fixed;z-index:99999;box-sizing:border-box;width:min(340px,calc(100vw - 32px));max-width:calc(100vw - 32px);direction:rtl;background:var(--panel);color:var(--ink);border-radius:18px;padding:14px 16px;font-family:var(--font-body,Cairo,system-ui,sans-serif);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1.5px var(--accent);transition:top .45s,left .45s,opacity .25s;overflow:hidden}
+#bwt-c *{box-sizing:border-box}
+#bwt-c b{color:var(--accent);font-weight:900}#bwt-c p{margin:6px 0 12px;font-size:15px;font-weight:700;line-height:1.8;overflow-wrap:anywhere}
+#bwt-c .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+#bwt-c .bar{display:flex;gap:4px;margin:0 0 12px;flex-wrap:wrap}#bwt-c .bar i{flex:1;min-width:8px;max-width:22px;height:4px;border-radius:2px;background:var(--line)}#bwt-c .bar i.on{background:var(--accent)}
+#bwt-c .f{display:flex;gap:8px;width:100%}#bwt-c button{font:inherit;font-weight:800;font-size:14px;border:0;border-radius:12px;padding:9px 14px;cursor:pointer}
+#bwt-c .n{background:var(--accent-fill);color:var(--accent-ink,#fff);flex:1}#bwt-c .p{background:var(--panel2);color:var(--ink)}#bwt-c .x{background:none;color:var(--ink2);padding:0;font-size:12px}`;
+const css2=``;
 let st=null,raf=0;
 function q(sel){const m=sel.match(/^(.*?):has-text\("([^"]*)"\)(.*)$/);if(!m)return document.querySelector(sel);
   return [...document.querySelectorAll(m[1]||'*')].find(e=>e.offsetParent&&e.innerText&&e.innerText.includes(m[2]))||null}
@@ -13742,7 +13766,7 @@ function host(){return document.querySelector('dialog[open]')||document.body}
 function show(i){st.i=i;const s=st.steps[i],n=st.steps.length;
   if(s.act){try{s.act()}catch(e){}st.opened=true}
   setTimeout(()=>{if(st){const h=host();st.r.parentNode!==h&&h.append(st.r,st.c)}},350);
-  st.c.innerHTML=`<div class="h"><span>${st.title} · ${i+1} من ${n}</span><button class="x">إنهاء</button></div><p>${fmt(s.t)}</p><div class="h"><div class="bar">${st.steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div class="f">${i?'<button class="p">السابق</button>':''}<button class="n">${i==n-1?'تم':'التالي'}</button></div></div>`;
+  st.c.innerHTML=`<div class="h"><span>${st.title} · ${i+1} من ${n}</span><button class="x">إنهاء</button></div><p>${fmt(s.t)}</p><div class="bar">${st.steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div class="f">${i?'<button class="p">السابق</button>':''}<button class="n">${i==n-1?'تم':'التالي'}</button></div>`;
   st.c.querySelector('.n').onclick=()=>i==n-1?end():show(i+1);
   const p=st.c.querySelector('.p');p&&(p.onclick=()=>show(i-1));st.c.querySelector('.x').onclick=end}
 function end(){cancelAnimationFrame(raf);document.querySelectorAll('dialog[open]').forEach(d=>{if(st&&st.opened)try{d.close()}catch(e){}});st&&(st.r.remove(),st.c.remove());st=null}
