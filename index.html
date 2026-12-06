@@ -12603,7 +12603,11 @@ function helpDraw() {
   const list = helpVisible().filter(x => (!helpCat || x.c === helpCat) && (!q || normAr(x.q + ' ' + x.a).includes(q)));
   const cats = HELP_CATS.filter(([k]) => helpVisible().some(x => x.c === k));
   if (helpVid === null) helpLoadVid();
-  const tabs = helpVid && helpVid.length ? `<div class="hlp-c" style="margin-top:0"><button type="button" class="chip${helpTab === 'faq' ? ' on' : ''}" data-ht="faq">الأسئلة الشائعة</button><button type="button" class="chip${helpTab === 'vid' ? ' on' : ''}" data-ht="vid">فيديوهات (${helpVid.length})</button></div>` : '';
+  const hasT = !!(window.bwTour && bwTour.help().some(h => h.tour));
+  const tabs = (hasT || (helpVid && helpVid.length)) ? `<div class="hlp-c" style="margin-top:0"><button type="button" class="chip${helpTab === 'faq' ? ' on' : ''}" data-ht="faq">الأسئلة الشائعة</button>${hasT ? `<button type="button" class="chip${helpTab === 'tour' ? ' on' : ''}" data-ht="tour">أرني خطوة بخطوة</button>` : ''}${helpVid && helpVid.length ? `<button type="button" class="chip${helpTab === 'vid' ? ' on' : ''}" data-ht="vid">فيديوهات (${helpVid.length})</button>` : ''}</div>` : '';
+  if (helpTab === 'tour' && hasT) { const hl = bwTour.help(), gs = []; hl.forEach(h => { if (!gs.includes(h.g)) gs.push(h.g); });
+    d.querySelector('.b').innerHTML = tabs + '<p class="note" style="margin:4px 0 10px">اضغط «أرني» ليُظلَّل لك الزر المطلوب في الشاشة ويُشرح خطوة بخطوة.</p>' + gs.map(g => `<div class="lb" style="margin:12px 0 6px;font-weight:800">${esc(g)}</div>` + hl.filter(h => h.g === g).map(h => h.tour ? `<div class="hlp-i" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px"><span>${esc(h.q)}</span><button type="button" class="btn sm primary" data-bt="${h.tour}">أرني</button></div>` : `<details class="hlp-i"><summary>${esc(h.q)}</summary><p>${esc(h.a || '')}</p></details>`).join('')).join('');
+    return; }
   if (helpTab === 'vid' && helpVid && helpVid.length) { const pv = helpPlay && helpVid.find(x => x.id === helpPlay);
     d.querySelector('.b').innerHTML = tabs + (pv ? helpPlayer(pv) : helpVid.map(v => `<button type="button" class="hlp-i" data-hv="${v.id}" style="display:block;width:100%;text-align:right;font-family:inherit;color:inherit;cursor:pointer;padding:11px 14px"><b>${esc(v.title)}</b>${v.descr ? `<div class="note" style="margin:4px 0 0">${esc(v.descr)}</div>` : ''}</button>`).join(''));
     return; }
@@ -12616,7 +12620,7 @@ function helpDraw() {
 function helpOpen() {
   let d = document.getElementById('help-d');
   if (!d) { d = document.createElement('dialog'); d.id = 'help-d'; d.innerHTML = '<div class="h" style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)"><b>مركز المساعدة</b><button class="btn sm" type="button" data-hx="1">إغلاق</button></div><div class="b" style="padding:14px 18px;max-height:72vh;overflow:auto"></div>'; document.body.appendChild(d);
-    d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('[data-hx]')) { d.close(); return; } const c = ev.target.closest('[data-hc]'); if (c) { helpCat = c.dataset.hc; helpDraw(); return; } const t = ev.target.closest('[data-ht]'); if (t) { helpTab = t.dataset.ht; helpPlay = null; helpDraw(); return; } const hv = ev.target.closest('[data-hv]'); if (hv) { helpPlay = +hv.dataset.hv; helpDraw(); return; } if (ev.target.closest('[data-hp]')) { helpPlay = null; helpDraw(); } });
+    d.addEventListener('click', ev => { if (ev.target === d || ev.target.closest('[data-hx]')) { d.close(); return; } const c = ev.target.closest('[data-hc]'); if (c) { helpCat = c.dataset.hc; helpDraw(); return; } const t = ev.target.closest('[data-ht]'); if (t) { helpTab = t.dataset.ht; helpPlay = null; helpDraw(); return; } const bt = ev.target.closest('[data-bt]'); if (bt) { const k = bt.dataset.bt; d.close(); setTimeout(() => { try { bwTour.start(k); } catch (e) { } }, 250); return; } const hv = ev.target.closest('[data-hv]'); if (hv) { helpPlay = +hv.dataset.hv; helpDraw(); return; } if (ev.target.closest('[data-hp]')) { helpPlay = null; helpDraw(); } });
     d.addEventListener('input', ev => { if (ev.target.id !== 'help-q') return; helpQ = ev.target.value; const pos = ev.target.selectionStart; helpDraw(); const n = d.querySelector('#help-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { } }); }
   helpCat = ''; helpQ = ''; helpTab = 'faq'; helpPlay = null; helpVid = null; helpDraw(); if (!d.open) d.showModal();
 }
@@ -13604,6 +13608,153 @@ themeSet(themeGet());
 (function () { const fix = r => (r.querySelectorAll ? r : document).querySelectorAll('input[type=search],input[type=text],input:not([type]),input[type=number],textarea').forEach(el => { if (el.closest('#login,#reset,#lo') || el.dataset.af) return; el.dataset.af = '1'; if (!el.hasAttribute('autocomplete')) el.setAttribute('autocomplete', 'off'); el.setAttribute('data-lpignore', 'true'); el.setAttribute('data-1p-ignore', ''); });
   fix(document); new MutationObserver(m => { m.forEach(x => x.addedNodes.forEach(n => { if (n.nodeType === 1) { const t = n.matches && n.matches('input,textarea') ? n.parentNode : n; if (t) fix(t); } })); }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('input', e => { const el = e.target; if (el.id === 'q-search' && (e.inputType === 'insertReplacementText' || !e.inputType) && /@/.test(el.value)) { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); } }, true); })();
+</script>
+<script>
+/* جولة إرشادية بالكود — «بوصلة العميل» (نموذج أولي) · لا تعتمد على أي مكتبة */
+(function(){
+const NAV=n=>()=>{const b=[...document.querySelectorAll('.side button')].find(x=>x.innerText.includes(n));b&&b.click()};
+const TOURS={
+ compare:{title:'المقارنة',go:NAV('المقارنة'),steps:[
+  {sel:'.kseg',t:'التبويبات: اعرض عروض نيسان أو تويوتا أو الكل.'},
+  {sel:'button:has-text("مقارنة خاصة")',t:'«مقارنة خاصة»: اختر أصنافًا بعينها وقارن أسعارها.'},
+  {sel:'#pick',t:'«اختيار الملفات»: ارفع عرض مورد جديد بصيغة PDF أو Excel أو CSV.'},
+  {sel:'#pastebtn',t:'«لصق نص»: الصق جدول أسعار منسوخًا من Excel.'},
+  {sel:'#frombtn',t:'«إضافة من العروض السابقة»: أعد عرضًا محفوظًا إلى المقارنة.'},
+  {sel:'#clear',t:'«إزالة الكل من المقارنة»: تفرغ الشاشة وتبقى العروض محفوظة.'},
+  {sel:'.file button:has-text("فتح العرض")',t:'«فتح العرض»: راجع عرض المورد قبل المقارنة.'},
+  {sel:'.file button:has-text("حذف")',t:'«حذف»: يحذف عرض المورد نهائيًا.'},
+  {sel:'#catall',t:'«فتح كل الأقسام»: تفتح الفئات كلها أو تغلقها بضغطة.'},
+  {sel:'input[placeholder^="ابحث باسم"]',t:'مربع البحث: اكتب اسم الصنف أو رقمه.'},
+  {sel:'#dlbtn',t:'«تنزيل»: اختر الأقسام ثم PDF أو Excel.'}]},
+ quote:{title:'عرض سعر',go:NAV('عرض سعر'),steps:[
+  {sel:'button.btn.primary:has-text("رفع ملف الأصناف")',t:'«رفع ملف الأصناف»: ارفع أصنافك بأسعار البيع.'},
+  {sel:'select[data-qf="month"]',t:'شهر العرض: يظهر في عنوان العرض.'},
+  {sel:'label:has-text("وصل حديثًا")',t:'«وصل حديثًا»: يصدر العرض باسم الأصناف التي وصلت حديثًا.'},
+  {sel:'label:has-text("فصل نيسان عن تويوتا")',t:'الفصل والفئات: افصل نيسان عن تويوتا، أو ألغِ تقسيم الفئات.'},
+  {sel:'button:has-text("إضافة صنف يدوياً")',t:'«إضافة صنف يدويًا»: أضف صنفًا لم يرد في الملف.'},
+  {sel:'button:has-text("تحديد الكل")',t:'«تحديد الكل» و«إلغاء التحديد»: لتحديد الأصناف دفعة واحدة.'},
+  {sel:'button:has-text("حذف كل الأصناف")',t:'«حذف كل الأصناف»: يفرغ القائمة بالكامل.'},
+  {sel:'label.sw',t:'«إزالة الأسعار»: تُخفى الأسعار من العرض دون حذفها.'},
+  {sel:'button:has-text("تراجع")',t:'«تراجع»: يتراجع عن آخر إضافة أو حذف.'},
+  {sel:'button:has-text("معاينة منبثقة")',t:'«معاينة منبثقة»: نافذة عائمة تبقى مفتوحة أثناء تنقلك.'},
+  {sel:'button.btn:has-text("تنزيل")',t:'«تنزيل»: اختر الأقسام ثم PDF أو Excel.'}]},
+ history:{title:'العروض السابقة',go:NAV('العروض السابقة'),steps:[
+  {sel:'.h-it .chip.lo',t:'العلامة «في المقارنة» تعني أن العرض مشارك في المقارنة الحالية.'},
+  {sel:'.h-it button:has-text("نقل إلى")',t:'«نقل إلى تويوتا»: يغيّر ماركة العرض من نيسان إلى تويوتا.'},
+  {sel:'button:has-text("حذف الكل")',t:'«حذف الكل»: يحذف كل العروض السابقة دفعة واحدة.'}]},
+ mine:{title:'عروضي',go:NAV('عروضي'),steps:[
+  {sel:'#pick-mine',t:'«إضافة عرض»: ارفع عرضك بصيغة PDF أو Excel أو CSV، أو اسحبه وأفلته.'}]},
+ stock:{feat:'stock',title:'المخزون',go:NAV('المخزون'),steps:[
+  {sel:'.stk-sum',t:'بطاقات الملخص: عدد الأصناف وإجمالي الكمية وقيمة المخزون.'},
+  {sel:'table tbody tr:nth-child(1) td:nth-child(4)',t:'الأصناف المنخفضة تظهر كميتها بالأحمر لتنتبه لها.'},
+  {sel:'#stk-q',t:'ابحث برقم الصنف أو الاسم أو المجموعة.'},
+  {sel:'main button:nth-of-type(2)',t:'التبويبات: اعرض أصناف نيسان أو تويوتا أو الكل.'},
+  {sel:'#stk-up',t:'«تحديث المخزون من ملف»: ارفع ملف كميات جديدًا ليحل محل القديم.'}]},
+ vault:{feat:'vault',title:'الملفات',go:NAV('الملفات'),steps:[
+  {sel:'.vcr',t:'«الملفات»: ملفاتك وصورك محفوظة بأمان وتصل من أي جهاز.'},
+  {sel:'button.vt.fd',t:'المجلدات: اضغط المجلد لفتح ما بداخله.'},
+  {sel:'button.vdots:not(.tb)',t:'زر ⋮ على الملف: إعادة التسمية والنقل والحذف.'},
+  {sel:'#v-q',t:'ابحث باسم ملف أو مجلد.'},
+  {sel:'button.vdots.tb',t:'زر ⋮ العلوي: مجلد جديد وتحديث القائمة.'},
+  {sel:'button.btn.primary',t:'«رفع ملفات»: ارفع ملفات أو صورًا إلى المجلد الحالي.'}]},
+ login:{title:'تسجيل الدخول للمزامنة',go:()=>{},steps:[
+  {sel:'.side button:has-text("تسجيل الدخول للمزامنة")',t:'اضغط «تسجيل الدخول للمزامنة» لتظهر عروضك على كل أجهزتك.'},
+  {sel:'dialog[open] input',act:()=>{const b=[...document.querySelectorAll('.side button')].find(x=>x.innerText.includes('تسجيل الدخول للمزامنة'));b&&b.click()},t:'أدخل بريدك وكلمة مرورك، ثم اضغط «دخول».'}]},
+ password:{title:'تغيير كلمة المرور',go:()=>{},steps:[
+  {sel:'[data-gear]',t:'افتح «الإعدادات» من هذا الزر.'},
+  {sel:'#pw-open',act:()=>document.querySelector('[data-gear]').click(),t:'اضغط «تغيير كلمة المرور» واتبع الخطوات.'}]},
+ logout:{title:'تسجيل الخروج',go:()=>{},steps:[
+  {sel:'[data-gear]',t:'افتح «الإعدادات» من هذا الزر.'},
+  {sel:'#acct-out',act:()=>document.querySelector('[data-gear]').click(),t:'اضغط «تسجيل الخروج» لإنهاء جلستك على هذا الجهاز.'}]},
+ paste:{title:'لصق جدول أسعار',go:NAV('المقارنة'),steps:[
+  {sel:'#pastebtn',t:'اضغط «أو الصق نصًا» لتلصق جدولًا منسوخًا من Excel.'},
+  {sel:'textarea',act:()=>{const b=document.querySelector('#pastebtn');b&&b.click()},t:'الصق جدول الأسعار هنا، ثم اضغط «إضافة».'}]},
+ download:{title:'تنزيل النتيجة',go:NAV('المقارنة'),steps:[
+  {sel:'#dlbtn',t:'اضغط «تنزيل» بعد اكتمال المقارنة.'},
+  {sel:'dialog[open] button:has-text("PDF")',act:()=>{const b=document.querySelector('#dlbtn');b&&b.click()},t:'اختر الأقسام التي تريدها، ثم PDF أو Excel.'}]},
+ rename:{title:'تسمية الشركات',go:NAV('المقارنة'),steps:[
+  {sel:'input.nm',t:'اكتب اسم الشركة الحقيقي ليسهل التمييز بينها.'},
+  {sel:'.tile',t:'تظهر الأسماء في المقارنة وفي ملفات التنزيل.'}]},
+ manual:{title:'إضافة صنف يدويًا',go:NAV('عرض سعر'),steps:[
+  {sel:'button:has-text("إضافة صنف يدوياً")',t:'«إضافة صنف يدويًا»: أضف صنفًا لم يرد في ملفك.'},
+  {sel:'tbody tr:first-child input',act:()=>{const b=[...document.querySelectorAll('button')].find(x=>x.innerText.includes('إضافة صنف يدوياً'));b&&b.click()},t:'يُضاف صف جديد: اكتب اسم الصنف وسعره.'}]},
+ hideprices:{title:'إخفاء الأسعار',go:NAV('عرض سعر'),steps:[
+  {sel:'label.sw',t:'فعّل «إزالة الأسعار» لإخفائها من العرض دون حذفها.'}]},
+ undo:{title:'التراجع',go:NAV('عرض سعر'),steps:[
+  {sel:'button:has-text("تراجع")',t:'«تراجع»: يتراجع عن آخر إضافة أو حذف.'}]},
+ move:{title:'نقل العرض إلى ماركة أخرى',go:NAV('العروض السابقة'),steps:[
+  {sel:'.h-it button:has-text("نقل إلى")',t:'«نقل إلى تويوتا»: يغيّر ماركة عرض المورد.'}]},
+ theme:{title:'تغيير المظهر',go:()=>{},steps:[
+  {sel:'#thm-b',t:'زر المظهر في أسفل القائمة الجانبية: يبدّل بين الداكن والفاتح.'}]}
+};
+/* مركز المساعدة: كل سؤال إما نص أو جولة «أرني» (حسب الباقة) */
+const HELP=[
+ {g:'البداية والحساب',q:'كيف أسجّل الدخول لمزامنة بياناتي؟',tour:'login',guest:true},
+ {g:'البداية والحساب',q:'كيف أغيّر المظهر بين الداكن والفاتح؟',tour:'theme'},
+ {g:'البداية والحساب',q:'كيف أغيّر كلمة المرور؟',tour:'password'},
+ {g:'البداية والحساب',q:'كيف أسجّل الخروج؟',tour:'logout'},
+ {g:'البداية والحساب',q:'كيف أثبّت التطبيق على هاتفي؟',a:'من متصفح هاتفك افتح قائمة المشاركة أو القائمة، ثم اختر «إضافة إلى الشاشة الرئيسية».'},
+ {g:'المقارنة',q:'كيف أقارن عروض الموردين؟',tour:'compare'},
+ {g:'المقارنة',q:'ماذا يفعل كل زر في المقارنة؟',tour:'compare'},
+ {g:'المقارنة',q:'كيف أرفع عرض مورد بصيغة PDF أو Excel أو CSV؟',tour:'compare'},
+ {g:'المقارنة',q:'كيف ألصق جدول أسعار منسوخًا من Excel؟',tour:'paste'},
+ {g:'المقارنة',q:'كيف أقارن أصنافًا محددة فقط؟',tour:'compare'},
+ {g:'المقارنة',q:'لماذا لم يُقرأ ملف PDF الخاص بي؟',a:'تُقرأ ملفات PDF العادية مباشرة، أما الصور والملفات الممسوحة ضوئيًا فلا يمكن قراءتها. صدّرها من Excel أو ارفعها بصيغة CSV.'},
+ {g:'المقارنة',q:'كيف أنزّل نتيجة المقارنة بصيغة PDF أو Excel؟',tour:'download'},
+ {g:'المقارنة',q:'كيف أسمّي الشركات بأسمائها الحقيقية؟',tour:'rename'},
+ {g:'عرض سعر',q:'كيف أنشئ عرض سعر لعميلي؟',tour:'quote'},
+ {g:'عرض سعر',q:'كيف أضيف صنفًا لم يرد في ملفي؟',tour:'manual'},
+ {g:'عرض سعر',q:'كيف أخفي الأسعار من العرض؟',tour:'hideprices'},
+ {g:'عرض سعر',q:'كيف أتراجع عن حذف أو إضافة؟',tour:'undo'},
+ {g:'العروض السابقة وعروضي',q:'أين أجد عروض الموردين المحفوظة؟',tour:'history'},
+ {g:'العروض السابقة وعروضي',q:'كيف أنقل عرضًا من نيسان إلى تويوتا؟',tour:'move'},
+ {g:'حسب الباقة',q:'كيف أحدّث المخزون وأعرف الأصناف المنخفضة؟',tour:'stock',feat:'stock'},
+ {g:'حسب الباقة',q:'كيف أنظّم ملفاتي في مجلدات؟',tour:'vault',feat:'vault'},
+ {g:'حسب الباقة',q:'كيف أرفع الصور والملفات وأفتحها من هاتفي؟',tour:'vault',feat:'vault'}
+];
+const css=`#bwt-r{position:fixed;z-index:99998;border-radius:14px;pointer-events:none;box-shadow:0 0 0 9999px rgba(36,10,32,.55),0 0 0 3px #FF9F7C,0 0 26px 6px rgba(255,159,124,.55);transition:all .45s cubic-bezier(.4,0,.2,1)}
+#bwt-r::after{content:"";position:absolute;inset:-6px;border-radius:18px;border:2px solid #FF9F7C;animation:bwp 1.4s ease-out infinite}
+@keyframes bwp{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+#bwt-c{position:fixed;z-index:99999;width:min(360px,calc(100vw - 32px));direction:rtl;background:#4A1D3F;color:#FBE9E1;border-radius:20px;padding:16px 18px;font-family:Cairo,system-ui,sans-serif;box-shadow:0 18px 50px rgba(20,4,18,.5),0 0 0 1.5px rgba(255,159,124,.35);transition:top .45s,left .45s,opacity .25s}
+#bwt-c b{color:#FF9F7C;font-weight:900}#bwt-c p{margin:6px 0 14px;font-size:15px;font-weight:700;line-height:1.8}
+#bwt-c .h{display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.8}
+#bwt-c .bar{display:flex;gap:5px}#bwt-c .bar i{width:18px;height:4px;border-radius:2px;background:rgba(251,233,225,.25)}#bwt-c .bar i.on{background:#FF9F7C}
+#bwt-c .f{display:flex;gap:8px}#bwt-c button{font:inherit;font-weight:800;font-size:14px;border:0;border-radius:12px;padding:8px 16px;cursor:pointer}
+#bwt-c .n{background:#FF9F7C;color:#4A1D3F;flex:1}#bwt-c .p{background:rgba(251,233,225,.12);color:#FBE9E1}#bwt-c .x{background:none;color:#FBE9E1;opacity:.7;padding:0}`;
+const css2=`html[data-theme=light] #bwt-r{box-shadow:0 0 0 9999px rgba(74,29,63,.38),0 0 0 3px #E2663F,0 0 24px 5px rgba(226,102,63,.45)}
+html[data-theme=light] #bwt-c{background:#FBE9E1;color:#4A1D3F;box-shadow:0 18px 50px rgba(74,29,63,.28),0 0 0 1.5px rgba(226,102,63,.4)}
+html[data-theme=light] #bwt-c b{color:#E2663F}html[data-theme=light] #bwt-c .bar i{background:rgba(74,29,63,.18)}html[data-theme=light] #bwt-c .bar i.on{background:#E2663F}
+html[data-theme=light] #bwt-c .n{background:#4A1D3F;color:#FBE9E1}html[data-theme=light] #bwt-c .p{background:rgba(74,29,63,.1);color:#4A1D3F}html[data-theme=light] #bwt-c .x{color:#4A1D3F}`;
+let st=null,raf=0;
+function q(sel){const m=sel.match(/^(.*?):has-text\("([^"]*)"\)(.*)$/);if(!m)return document.querySelector(sel);
+  return [...document.querySelectorAll(m[1]||'*')].find(e=>e.offsetParent&&e.innerText&&e.innerText.includes(m[2]))||null}
+function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstChild}
+function fmt(t){return t.replace(/«([^»]*)»/g,'<b>$1</b>')}
+function place(){
+  if(!st)return; const s=st.steps[st.i], e=q(s.sel); const r=st.r,c=st.c;
+  if(e){e.scrollIntoView({block:'nearest'});const b=e.getBoundingClientRect(),p=8;
+    Object.assign(r.style,{top:b.top-p+'px',left:b.left-p+'px',width:b.width+2*p+'px',height:b.height+2*p+'px',opacity:1});
+    const ch=c.offsetHeight||150,cw=c.offsetWidth||360;let top=b.bottom+p+16;if(top+ch>innerHeight-12)top=Math.max(12,b.top-p-16-ch);
+    let left=Math.min(innerWidth-cw-16,Math.max(16,b.left+b.width/2-cw/2));c.style.top=top+'px';c.style.left=left+'px'}
+  else{r.style.opacity=0;c.style.top=(innerHeight-c.offsetHeight)/2+'px';c.style.left=(innerWidth-c.offsetWidth)/2+'px'}
+  raf=requestAnimationFrame(place)}
+function host(){return document.querySelector('dialog[open]')||document.body}
+function show(i){st.i=i;const s=st.steps[i],n=st.steps.length;
+  if(s.act){try{s.act()}catch(e){}st.opened=true}
+  setTimeout(()=>{if(st){const h=host();st.r.parentNode!==h&&h.append(st.r,st.c)}},350);
+  st.c.innerHTML=`<div class="h"><span>${st.title} · ${i+1} من ${n}</span><button class="x">إنهاء</button></div><p>${fmt(s.t)}</p><div class="h"><div class="bar">${st.steps.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><div class="f">${i?'<button class="p">السابق</button>':''}<button class="n">${i==n-1?'تم':'التالي'}</button></div></div>`;
+  st.c.querySelector('.n').onclick=()=>i==n-1?end():show(i+1);
+  const p=st.c.querySelector('.p');p&&(p.onclick=()=>show(i-1));st.c.querySelector('.x').onclick=end}
+function end(){cancelAnimationFrame(raf);document.querySelectorAll('dialog[open]').forEach(d=>{if(st&&st.opened)try{d.close()}catch(e){}});st&&(st.r.remove(),st.c.remove());st=null}
+function start(k){
+  if(k&&typeof k==='object'){return false}
+  const T=TOURS[k]; if(!T)return false;
+  if(T.feat&&typeof coFeat==='function'&&!coFeat(T.feat))return false; // حسب الباقة
+  end(); if(!document.getElementById('bwt-s')){const s=document.createElement('style');s.id='bwt-s';s.textContent=css+css2;document.head.appendChild(s)}
+  T.go&&T.go(); setTimeout(()=>{const ok=T.steps.filter(x=>x.act||q(x.sel)); if(!ok.length){ok.push({sel:'body',t:'لا توجد عناصر لشرحها الآن. جرّب بعد رفع ملف أو بيانات إلى هذه الصفحة.'})} st={...T,steps:ok,r:el('<div id="bwt-r"></div>'),c:el('<div id="bwt-c"></div>')};document.body.append(st.r,st.c);show(0);place()},700);return true}
+window.bwTour={start,end,HELP,probe:k=>TOURS[k].steps.map(x=>[x.sel,!!q(x.sel)]),help:()=>HELP.filter(h=>!(h.guest&&typeof cloud!=='undefined'&&cloud.sess)).filter(h=>!h.feat||typeof coFeat!=='function'||coFeat(h.feat)),list:()=>Object.keys(TOURS).filter(k=>!TOURS[k].feat||typeof coFeat!=='function'||coFeat(TOURS[k].feat))};
+})();
+
 </script>
 </body>
 </html>
