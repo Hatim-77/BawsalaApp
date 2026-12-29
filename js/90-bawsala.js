@@ -140,3 +140,17 @@ rowsFromCells = lines => bwRows(lines.filter(l => !BW_FOOT.test(normAr(l.map(c =
 coApply();
 if (cloud.sess) cloud.run();
 try { render(); } catch (e) { }
+
+/* ---------- لا تظهر هوية غير هوية العميل: غطاء محايد حتى تصل هوية شركته، ومعه إعادة المحاولة إن تعثّر الاتصال ---------- */
+function bwGate() {
+  let slug = ''; try { slug = new URLSearchParams(location.search).get('c') || ''; } catch (e) { }
+  if (!/^[a-z0-9][a-z0-9-]{1,30}$/i.test(slug) || !coIsDef(CO) || document.getElementById('bw-gate')) return;
+  const d = document.createElement('div'); d.id = 'bw-gate'; d.setAttribute('role', 'status');
+  const draw = bad => { d.innerHTML = `<b>بوصلة</b><p>${bad ? 'تعذّر فتح برنامج شركتك. تأكد من الاتصال بالإنترنت ومن الرابط.' : 'جارٍ فتح برنامج شركتك…'}</p>${bad ? '<button type="button">إعادة المحاولة</button>' : ''}`; };
+  /* وصلت الهوية: يُعاد رسم الصفحة الرئيسية بها قبل رفع الغطاء */
+  const open = () => { const h = document.getElementById('hub'); try { if (h && !h.hidden && window.hubShow) hubShow(false); } catch (e) { } d.remove(); };
+  const run = async now => { draw(false); for (let i = 0; i < 12; i++) { if (!coIsDef(CO)) return open(); if (now ? i % 4 === 0 : i % 4 === 3) await coLoadPublic(); else await new Promise(r => setTimeout(r, 700)); } if (!coIsDef(CO)) return open(); draw(true); };
+  d.addEventListener('click', e => { if (e.target.closest('button')) run(true); }); window.addEventListener('online', () => { if (d.isConnected && d.querySelector('button')) run(true); });
+  document.body.appendChild(d); run();
+}
+bwGate();
