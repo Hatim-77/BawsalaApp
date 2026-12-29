@@ -41,3 +41,5 @@ html.cowait #intro .il{visibility:hidden}
 
 /* شريط الجوال: الشعار صغير والاسم في سطر واحد */
 .mbar .mbl .bml{height:34px;max-width:96px;object-fit:contain;flex:none}.mbar .mbl .bnm{text-align:start;min-width:0}.mbar .mbl .bnm b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mbar .mbl .bnm span{display:none}
+/* غطاء انتظار هوية العميل */
+#bw-gate{position:fixed;inset:0;z-index:2147482000;background:#1a0d17;color:#fbe9e1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}#bw-gate b{font-size:44px;font-weight:900;line-height:1.1}#bw-gate p{margin:0;max-width:340px;line-height:1.9;color:#d8bccb;font-size:15px}#bw-gate button{font:inherit;font-weight:700;padding:11px 24px;border:0;border-radius:12px;background:#ff9e7a;color:#2a1226;cursor:pointer}html:has(#bw-gate) dialog{display:none!important}
