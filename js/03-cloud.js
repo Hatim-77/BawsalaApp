@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- المزامنة بين الأجهزة (Supabase) ---------- */
 /* بعد إنشاء مشروع Supabase ضع هنا عنوانه والمفتاح العام (anon). اتركهما فارغين ليعمل الموقع على هذا الجهاز فقط. */
-const CLOUD = Object.assign({ url: 'https://vfolxamiflablfoekbhd.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmb2x4YW1pZmxhYmxmb2VrYmhkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MjY3NjEsImV4cCI6MjExMTAwMjc2MX0.ffmy79luRsRHI32HqvNEtDWKG0WMv4YJoa9f8yPBG5s' }, window.USOOL_CLOUD || {});
+const CLOUD = Object.assign({ url: 'https://caaognhwlgjalkymqjlv.supabase.co', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNhYW9nbmh3bGdqYWxreW1xamx2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg4OTc0MjksImV4cCI6MjExNDQ3MzQyOX0.HK1lC4G5ngtRAeA2Roo9hR-E4Cbzr1BooqdQ9LCiEqI' }, window.USOOL_CLOUD || {});
 const HIDE_ACC = ['hatimwork4@gmail.com'];
 const IMP_KEY = 'usool-imp-v1', SESS_KEY = window.__CPK || 'usool-sess-v1', SYNCED_KEY = 'usool-synced-v1';
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
